@@ -28,7 +28,7 @@ npm run preview    # serve dist/
 
 | Content | Route |
 |---|---|
-| `poster.json → tree` | Guided decision tree on the home page |
+| `poster.json → tree` | The decision tree on `/poster/` |
 | `poster.json → phases` | `/poster/` (all six lanes) and `/phases/<id>/` |
 | `methods/NN-slug.md` | `/methods/` (filters) and `/methods/<slug>/` |
 | `worksheets/<slug>.md` | `/worksheets/` and `/worksheets/<slug>/` (fillable form) |

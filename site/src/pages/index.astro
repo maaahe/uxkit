@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import DecisionTree from '../components/DecisionTree.astro';
 import Icon from '../components/Icon.astro';
 import { phases, methods, worksheets, skills, PHASE_META, methodsInPhase, url, worksheetBySlug } from '../lib/content';
 
@@ -14,9 +13,13 @@ const featured = ['crazy-8s-canvas', 'empathy-map-canvas', 'persona', 'usability
   <section class="hero wrap">
     <h1>Pick the right design method for where your product is</h1>
     <p class="lede">
-      UXKit is {methods().length} human-centred design methods and {worksheets().length} worksheets, organised by one
-      decision tree. Tell it where your product is and it points you to what to try next.
+      UXKit is {methods().length} human-centred design methods and {worksheets().length} worksheets, organised by the
+      decision tree on the Methods Poster. Find your place on the poster, or start from the phase you're in.
     </p>
+    <div class="cta">
+      <a class="btn lg" href={url('poster/')}>Open the poster</a>
+      <a class="btn secondary lg" href={url('methods/')}>Browse all methods</a>
+    </div>
     <p class="facts">
       <span><span class="num">{methods().length}</span> methods</span>
       <span><span class="num">{worksheets().length}</span> worksheets</span>
@@ -25,17 +28,12 @@ const featured = ['crazy-8s-canvas', 'empathy-map-canvas', 'persona', 'usability
     </p>
   </section>
 
-  <section class="wrap" id="start" aria-label="Find a method">
-    <DecisionTree />
-  </section>
-
-  <section class="section wrap" aria-labelledby="phases-h">
+  <section class="phases-section wrap" aria-labelledby="phases-h">
     <div class="section-head">
       <div>
         <h2 id="phases-h">Six phases, in the order a product moves</h2>
         <p>The tree puts every method in a phase. Each phase has its own page and its own Claude skill.</p>
       </div>
-      <a class="btn secondary sm" href={url('poster/')}>Open the poster <Icon name="arrowRight" size={14} /></a>
     </div>
     <ol class="phases">
       {ph.map((p) => {
@@ -104,6 +102,15 @@ const featured = ['crazy-8s-canvas', 'empathy-map-canvas', 'persona', 'usability
     line-height: 1.04;
     max-width: 17ch;
     margin-bottom: 20px;
+  }
+  .cta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+  }
+  .phases-section {
+    padding-top: 32px;
   }
   .facts {
     display: flex;
