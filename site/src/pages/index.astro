@@ -3,7 +3,7 @@
 import Base from '../layouts/Base.astro';
 import MethodCard from '../components/MethodCard.astro';
 import Icon from '../components/Icon.astro';
-import { methods, phases, worksheets, skills, PHASE_META, TIME_BUCKETS, TEAM_BUCKETS, url, pad } from '../lib/content';
+import { methods, phases, worksheets, PHASE_META, TIME_BUCKETS, TEAM_BUCKETS, url, pad } from '../lib/content';
 import { FIGJAM_URL } from '../lib/links';
 
 const all = methods();
@@ -23,7 +23,7 @@ const columns = ph.map((p) => ({ phase: p, pm: PHASE_META[p.id], items: all.filt
     <h1>Expand your design toolkit</h1>
     <p class="lede">{all.length} human-centred methods for every phase of a product, each with a step-by-step guide and {worksheets().length} worksheets to go with them.</p>
     <div class="cta">
-      <a class="btn lg" href={url('skills/')}><Icon name="sparkle" size={15} />Get the Claude skills <span class="cta-n">{skills().length || 7}</span></a>
+      <a class="btn lg" href={url('skills/')}><Icon name="sparkle" size={15} />Get the Claude skills</a>
       <a class="btn secondary lg" href={FIGJAM_URL || '#'} data-figjam aria-disabled={FIGJAM_URL ? undefined : 'true'} title={FIGJAM_URL ? undefined : 'The FigJam file is coming soon'} target={FIGJAM_URL ? '_blank' : undefined} rel={FIGJAM_URL ? 'noopener' : undefined}><Icon name="external" size={14} />Open UXKit in FigJam{!FIGJAM_URL && <span class="soon">Soon</span>}</a>
     </div>
   </header>
@@ -266,13 +266,6 @@ const columns = ph.map((p) => ({ phase: p, pm: PHASE_META[p.id], items: all.filt
     gap: 8px;
     flex-wrap: wrap;
     margin-top: 32px;
-  }
-  .cta-n {
-    font-size: 0.6875rem;
-    padding: 1px 6px;
-    border-radius: 3px;
-    background: #fff;
-    color: var(--ink);
   }
   .soon {
     font-size: 0.6875rem;
