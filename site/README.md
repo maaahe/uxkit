@@ -2,7 +2,7 @@
 
 Static site for UXKit: the interactive Methods Poster, a filterable library of the 50 methods, the 37 worksheets as fillable and printable forms, the Claude skills install page and a short history. The 2026 case study lives on maaahe.com (source copy in `../case-study/uxkit-2026.md`).
 
-Type is Geist and Geist Mono (self-hosted via Fontsource). Icons are inline SVG in `src/components/Icon.astro`. Design tokens are at the top of `src/styles/global.css`.
+Type is Helvetica Neue (system font) with Geist Mono for numbers (self-hosted via Fontsource). Icons are inline SVG in `src/components/Icon.astro`. Design tokens are at the top of `src/styles/global.css`.
 
 Built with [Astro](https://astro.build). Everything is generated at build time from the sibling folders, which the site only reads:
 
