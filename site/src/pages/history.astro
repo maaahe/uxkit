@@ -1,0 +1,86 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../lib/content';
+const versions = [
+  { year: '2017', name: 'UXKit v1', text: 'The first kit: 10 UX methods.' },
+  { year: '2017', name: 'UXKit v2', text: 'The kit grew to 50 methods. It added the Methods Poster, method guides, worksheets and prototyping templates.' },
+  { year: '2019', name: 'UXKit v4', text: 'Every guide re-exported, with editable Figma and Sketch sources. It is the basis for the 2026 edition.' },
+  { year: '2026', name: 'UXKit 2026', text: 'The kit as structured content. The same files drive this website and a set of Claude skills.', now: true },
+];
+---
+<Base title="History" description="A short history of UXKit, from the first kit in 2017 to the 2026 edition.">
+  <header class="page-head wrap">
+    <h1>Almost ten years of UXKit</h1>
+    <p class="lede">The short version, from the first printed kit to this one.</p>
+  </header>
+  <div class="wrap">
+    <ol class="tl">
+      {versions.map((v) => (
+        <li class:list={[{ now: v.now }]}>
+          <span class="y num">{v.year}</span>
+          <div>
+            <h2>{v.name}</h2>
+            <p>{v.text}</p>
+            {v.now && (
+              <div class="tl-actions">
+                <a class="btn sm" href={url()}>Use UXKit 2026 <Icon name="arrowRight" size={13} /></a>
+                <a class="btn sm secondary" href="https://www.maaahe.com/UXKit-Turning-a-Design-Methods-Poster-into-Claude-Skills-74c89fa6dd780a20ae981ecba0b5f132">Read the case study</a>
+              </div>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Base>
+
+<style>
+  .tl-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tl {
+    list-style: none;
+    padding: 0;
+    margin: 32px 0 0;
+    max-width: 720px;
+  }
+  .tl li {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 24px;
+    padding: 22px 0;
+    border-top: 1px solid var(--line);
+  }
+  .y {
+    font-size: 0.9375rem;
+    color: var(--ink-3);
+    padding-top: 2px;
+  }
+  .tl h2 {
+    font-size: 1.125rem;
+    margin-bottom: 4px;
+  }
+  .tl p {
+    color: var(--ink-2);
+    margin: 0 0 12px;
+  }
+  .tl li.now {
+    background: var(--mint-soft);
+    border: 1px solid color-mix(in srgb, var(--mint-ink) 22%, transparent);
+    border-radius: var(--r-lg);
+    padding: 22px 20px;
+    margin-top: 8px;
+  }
+  .tl li.now .y {
+    color: var(--mint-ink);
+  }
+  @media (max-width: 520px) {
+    .tl li {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+  }
+</style>

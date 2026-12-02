@@ -1,0 +1,2199 @@
+{
+  "title": "Human-Centered Product Design Methods",
+  "source": "UXKit v4 (2019) · Method Poster/Methods Poster.pdf",
+  "description": "Decision tree from the UXKit v4 poster. The six phases group the poster's branches in the order a product moves through them; each group keeps the poster's own question, answer and copy. The phases drive the six Claude skills and the site navigation.",
+  "root_question": "Is this product already on the market?",
+  "phases": [
+    {
+      "id": "foundations",
+      "n": 1,
+      "name": "Foundations",
+      "question": "Is this product already on the market? → No. Have you already spent time with would-be users to make sure you really understand them and the problem you are solving? → No.",
+      "poster_text": "It looks like you’re just in the beginning of your design process. Before you jump into the actual research, make sure that you have the right theoretical foundation using these methods:",
+      "groups": [
+        {
+          "id": "foundations",
+          "name": "Theoretical foundation",
+          "methods": [
+            "01",
+            "02",
+            "03",
+            "04",
+            "05"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "n": 2,
+      "name": "Research",
+      "question": "Now, is this a complex technical problem, or a problem where the context plays a major role?",
+      "groups": [
+        {
+          "id": "research-light",
+          "name": "Light research",
+          "answer": "No",
+          "poster_text": "It could be that you already have some understanding of the problem and you could keep your research light. Try these methods:",
+          "methods": [
+            "15",
+            "17",
+            "16",
+            "06",
+            "18"
+          ]
+        },
+        {
+          "id": "research-deep",
+          "name": "Advanced research",
+          "answer": "Yes",
+          "poster_text": "It seems like you’re working on a problem that first needs to be thoroughly understood first. When Einstein was asked what he would do if he had just one hour to solve any problem, he said he would spend 55 minutes on understanding the problem, and the last 5 minutes on the solution. Try these more advanced research methods:",
+          "methods": [
+            "15",
+            "06",
+            "17",
+            "07",
+            "09",
+            "08",
+            "13",
+            "10",
+            "11",
+            "12",
+            "16",
+            "23",
+            "18",
+            "34",
+            "19",
+            "20"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ideate",
+      "n": 3,
+      "name": "Ideate",
+      "question": "Have you already spent time with would-be users? → Yes. Have you considered a wide range of possible solutions and ideas? Even the really crazy ones? → No.",
+      "poster_text": "If you’ve really done enough research, by now you should be able to feel empathy for the user. Do you have a few stories to tell about their struggles? If not - you might benefit from going one step back and doing more user research. Otherwise, congratulations! You and your team probably have a lot of interesting insights. The next step is solution ideation, as in order to come up with a good idea you need to have a lot of ideas!",
+      "groups": [
+        {
+          "id": "ideation",
+          "name": "Ideation",
+          "answer": "No",
+          "poster_text": "Here are a few methods for effective ideation that you may want to try:",
+          "methods": [
+            "26",
+            "27",
+            "22",
+            "30",
+            "28",
+            "29"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prototype",
+      "n": 4,
+      "name": "Prototype",
+      "question": "Have you considered a wide range of ideas? → Yes. Have you prototyped any of your ideas to get user feedback on them? → No.",
+      "groups": [
+        {
+          "id": "prototyping",
+          "name": "Quick prototyping",
+          "answer": "No",
+          "poster_text": "You now got to quickly prototype your most promising ideas to test which of them appeal to the users the most. Try these methods:",
+          "methods": [
+            "31",
+            "32",
+            "33",
+            "37",
+            "38"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-launch",
+      "n": 5,
+      "name": "Design & Launch",
+      "question": "Have you prototyped your ideas to get user feedback? → Yes.",
+      "outro": "Ok, now you’re ready to launch! What are you waiting for? 3.. 2.. 1..",
+      "groups": [
+        {
+          "id": "mvp-design",
+          "name": "Design the MVP",
+          "answer": "Yes",
+          "poster_text": "Great, you spoke to potential users, understood the problem, came up with a number of ideas, prototyped them, tested them and now you’re ready to start working on the actual Minimum Viable Product (MVP). Try these design methods:",
+          "methods": [
+            "48",
+            "49",
+            "47"
+          ]
+        },
+        {
+          "id": "pre-launch-testing",
+          "name": "Usability check before coding",
+          "question": "And once you have the first version of your designs, you need to do some usability testing to make sure your product doesn’t have any major usability flaws. Have you already done that?",
+          "answer": "No",
+          "poster_text": "It’s about 100x cheaper to change things before they’re coded, so try these usability testing methods:",
+          "methods": [
+            "36",
+            "35"
+          ]
+        },
+        {
+          "id": "handoff",
+          "name": "Hand off to development",
+          "answer": "Yes",
+          "poster_text": "Great! You’ve been smart about the process and you are now ready to communicate your designs to developers with User Stories",
+          "methods": [
+            "46"
+          ]
+        },
+        {
+          "id": "go-to-market",
+          "name": "Go to market",
+          "poster_text": "Launch ASAP. But before you do it, there’s a bit of marketing that design could also influence. Consider how your product should be presented to the market and what story it will tell. Try these methods:",
+          "methods": [
+            "39",
+            "40"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "improve-measure",
+      "n": 6,
+      "name": "Improve & Measure",
+      "question": "Is this product already on the market? → Yes.",
+      "groups": [
+        {
+          "id": "improve",
+          "name": "Improve the live product",
+          "poster_text": "Great, you’ve launched! You’re now probably wondering how to improve your product and to make it more usable. Try these methods:",
+          "methods": [
+            "45",
+            "23",
+            "25",
+            "21",
+            "41",
+            "24",
+            "35",
+            "36",
+            "42"
+          ]
+        },
+        {
+          "id": "measure",
+          "name": "Measure impact",
+          "poster_text": "To measure the effectiveness of redesign projects, and to measure the quantitative impact of your work, try these simple quantitative usability metrics:",
+          "methods": [
+            "50",
+            "44",
+            "43"
+          ]
+        }
+      ]
+    }
+  ],
+  "unplaced": [
+    {
+      "method": "14",
+      "suggested_phase": "research",
+      "suggested_group": "research-deep",
+      "note": "Card Sorting has a full guide but is not on the v4 poster. Suggested home: Advanced research (its guide marks it as an Explore-stage method); Improve is the alternative, next to Sitemap and Content Audit."
+    }
+  ],
+  "tree": {
+    "question": "Is this product already on the market?",
+    "no": {
+      "question": "Have you already spent time with would-be users to make sure you really understand them and the problem you are solving?",
+      "no": {
+        "go": "foundations",
+        "then": {
+          "question": "Is this a complex technical problem, or a problem where the context plays a major role?",
+          "no": {
+            "go": "research/research-light"
+          },
+          "yes": {
+            "go": "research/research-deep"
+          }
+        }
+      },
+      "yes": {
+        "question": "Have you considered a wide range of possible solutions and ideas? Even the really crazy ones?",
+        "no": {
+          "go": "ideate/ideation"
+        },
+        "yes": {
+          "question": "Have you prototyped any of your ideas to get user feedback on them?",
+          "no": {
+            "go": "prototype/prototyping"
+          },
+          "yes": {
+            "go": "design-launch/mvp-design",
+            "then": {
+              "question": "Have you already done usability testing on the first version of your designs?",
+              "no": {
+                "go": "design-launch/pre-launch-testing"
+              },
+              "yes": {
+                "go": "design-launch/handoff",
+                "then": {
+                  "go": "design-launch/go-to-market",
+                  "then": {
+                    "go": "launch"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "yes": {
+      "go": "improve-measure/improve",
+      "then": {
+        "go": "improve-measure/measure"
+      }
+    }
+  },
+  "methods": [
+    {
+      "id": "01",
+      "n": 1,
+      "slug": "human-centered-design",
+      "title": "Human-Centered Design",
+      "poster_label": "Human-Centered Design",
+      "phase": "foundations",
+      "poster_groups": [
+        "foundations/foundations"
+      ],
+      "also_in": [],
+      "summary": "Human-Centered Design (HCD or Design Thinking) is the guiding framework of modern approach to (digital) product design and innovation. Its core element is ruthless focus on the user above all else.",
+      "hcd_stages": [
+        "Explore",
+        "Imagine",
+        "Test"
+      ],
+      "simplicity": 2,
+      "effectiveness": 5,
+      "time": "n/a",
+      "participants": "Everybody",
+      "research_type": "n/a",
+      "worksheets": [],
+      "on_poster": true,
+      "file": "methods/01-human-centered-design.md"
+    },
+    {
+      "id": "02",
+      "n": 2,
+      "slug": "jobs-to-be-done",
+      "title": "Jobs-to-be-Done",
+      "poster_label": "Jobs-to-be-Done",
+      "phase": "foundations",
+      "poster_groups": [
+        "foundations/foundations"
+      ],
+      "also_in": [],
+      "summary": "The framework of JTBD allows to think beyond products’ mere functional aspects. By considering the context of usage, as well as the customers’ social and emotional goals, it will force you to re-think your customers, your product and your markets. Extremely powerful.",
+      "hcd_stages": [
+        "Explore",
+        "Imagine"
+      ],
+      "simplicity": 3,
+      "effectiveness": 5,
+      "time": "n/a",
+      "participants": "Design and Leadership Teams",
+      "research_type": "n/a",
+      "worksheets": [
+        "jtbd-canvas",
+        "value-proposition-canvas"
+      ],
+      "on_poster": true,
+      "file": "methods/02-jobs-to-be-done.md"
+    },
+    {
+      "id": "03",
+      "n": 3,
+      "slug": "hypothesis-driven-design",
+      "title": "Hypothesis-Driven Design",
+      "poster_label": "Hypothesis-Driven Design",
+      "phase": "foundations",
+      "poster_groups": [
+        "foundations/foundations"
+      ],
+      "also_in": [],
+      "summary": "Systematically defining and testing hypotheses (also sometimes called Lean UX) is at the heart of every design process. It’s important to be disciplined and methodical about it.",
+      "hcd_stages": [
+        "Explore",
+        "Imagine",
+        "Test"
+      ],
+      "simplicity": 3,
+      "effectiveness": 5,
+      "time": "n/a",
+      "participants": "Design Team",
+      "research_type": "Qualitative",
+      "worksheets": [
+        "hypothesis-testing-canvas",
+        "ux-kanban-board"
+      ],
+      "on_poster": true,
+      "file": "methods/03-hypothesis-driven-design.md"
+    },
+    {
+      "id": "04",
+      "n": 4,
+      "slug": "design-space",
+      "title": "Design Space",
+      "poster_label": "Design Space",
+      "phase": "foundations",
+      "poster_groups": [
+        "foundations/foundations"
+      ],
+      "also_in": [],
+      "summary": "This method is about more than just creating a comfortable workspace for your design team. Done right, your design space can boost your creativity and be your best internal marketing and communication tool.",
+      "hcd_stages": [
+        "Explore",
+        "Imagine",
+        "Test"
+      ],
+      "simplicity": 4,
+      "effectiveness": 4,
+      "time": "n/a",
+      "participants": "Design Team",
+      "research_type": "n/a",
+      "worksheets": [
+        "ux-kanban-board"
+      ],
+      "on_poster": true,
+      "file": "methods/04-design-space.md"
+    },
+    {
+      "id": "05",
+      "n": 5,
+      "slug": "stakeholder-map",
+      "title": "Stakeholder Map",
+      "poster_label": "Stakeholder Map",
+      "phase": "foundations",
+      "poster_groups": [
+        "foundations/foundations"
+      ],
+      "also_in": [],
+      "summary": "Larger projects typically have numerous stakeholders that all want to have a say in what your product should do. For the sake of harmony and your own mental sanity, it could be helpful to map these stakeholders to know how to manage them.",
+      "hcd_stages": [
+        "Explore",
+        "Imagine",
+        "Test"
+      ],
+      "simplicity": 3,
+      "effectiveness": 3,
+      "time": "1-5 hours",
+      "participants": "Business, Product Owners",
+      "research_type": "n/a",
+      "worksheets": [
+        "stakeholder-map"
+      ],
+      "on_poster": true,
+      "file": "methods/05-stakeholder-map.md"
+    },
+    {
+      "id": "06",
+      "n": 6,
+      "slug": "individual-interview",
+      "title": "Individual Interview",
+      "poster_label": "Individual Interview",
+      "phase": "research",
+      "poster_groups": [
+        "research/research-light",
+        "research/research-deep"
+      ],
+      "also_in": [],
+      "summary": "Individual interviews can be useful for exploring attitudes, beliefs and past experiences of (potential) users during exploration phase.",
+      "hcd_stages": [
+        "Explore"
+      ],
+      "simplicity": 3,
+      "effectiveness": 2,
+      "time": "30 - 60 mins / interview",
+      "participants": "5 - 10",
+      "research_type": "Qualitative",
+      "worksheets": [
+        "interview-plan",
+        "interview-script-planner",
+        "digital-recording-release-form"
+      ],
+      "on_poster": true,
+      "file": "methods/06-individual-interview.md"
+    },
+    {
+      "id": "07",
+      "n": 7,
+      "slug": "contextual-inquiry",
+      "title": "Contextual Inquiry",
+      "poster_label": "Contextual Inquiry",
+      "phase": "research",
+      "poster_groups": [
+        "research/research-deep"
+      ],
+      "also_in": [],
+      "summary": "Unobtrusively observe users in their own environments, occasionally asking clarifying questions. Use this method to discover how context influences users’ actual behaviors.",
+      "hcd_stages": [
+        "Explore",
+        "Test"
+      ],
+      "simplicity": 3,
+      "effectiveness": 4,
+      "time": "30 - 120 mins",
+      "participants": "3 - 10",
+      "research_type": "Qualitative",
+      "worksheets": [
+        "contextual-inquiry-plan",
+        "contextual-inquiry-report"
+      ],
+      "on_poster": true,
+      "file": "methods/07-contextual-inquiry.md"
+    },
+    {
+      "id": "08",
+      "n": 8,
+      "slug": "mobile-diaries",
+      "title": "Mobile Diaries",
+      "poster_label": "Mobile Diaries",
+      "phase": "research",
+      "poster_groups": [
+        "research/research-deep"
+      ],
+      "also_in": [],
+      "summary": "One of the more advanced methods for deeper user research, mobile diaries enable understanding of details about users’ daily lifes and help to uncover insights that would not be available with other methods.",
+      "hcd_stages": [
+        "Explore"
+      ],
+      "simplicity": 2,
+      "effectiveness": 5,
+      "time": "2-4 weeks",
+      "participants": "10+",
+      "research_type": "Qualitative",
+      "worksheets": [
+        "mobile-diary-planning-canvas",
+        "mobile-diary-questionnaire",
+        "mobile-diary-day-report"
+      ],
+      "on_poster": true,
+      "file": "methods/08-mobile-diaries.md"
+    },
+    {
+      "id": "09",
+      "n": 9,
+      "slug": "desk-research",
+      "title": "Desk Research",
+      "poster_label": "Desk Research",
+      "phase": "research",
+      "poster_groups": [
+        "research/research-deep"
+      ],
+      "also_in": [],
+      "summary": "It may be essential for you to start your exploration with some reading and research to better understand the context of your design problem.",
+      "hcd_stages": [
+        "Explore"
+      ],
+      "simplicity": 2,
+      "effectiveness": 4,
+      "time": "1-10 days",
+      "participants": "n/a",
+      "research_type": "Qualitative",
+      "worksheets": [],
+      "on_poster": true,
+      "file": "methods/09-desk-research.md"
+    },
+    {
+      "id": "10",
+      "n": 10,
+      "slug": "expert-interview",
+      "title": "Expert Interview",
+      "poster_label": "Expert Interview",
+      "phase": "research",
+      "poster_groups": [
+        "research/research-deep"
+      ],
+      "also_in": [],
+      "summary": "To better understand your research problem — especially if it’s a complex, nuanced and specialize one — it might help to talk to some of the experts in the field.",
+      "hcd_stages": [
+        "Explore"
+      ],
+      "simplicity": 2,
+      "effectiveness": 3,
+      "time": "30-60 mins / interview",
+      "participants": "3-5",
+      "research_type": "Qualitative",
+      "worksheets": [
+        "expert-interview-canvas"
+      ],
+      "on_poster": true,
+      "file": "methods/10-expert-interview.md"
+    },
+    {
+      "id": "11",
+      "n": 11,
+      "slug": "netnography",
+      "title": "Netnography",
+      "poster_label": "Netnography",
+      "phase": "research",
+      "poster_groups": [
+        "research/research-deep"
+      ],
+      "also_in": [],
+      "summary": "Simple and effective research method that involves immersing yourself in online communities dedicated to the topic of choice.",
+      "hcd_stages": [
+        "Explore",
+        "Test"
+      ],
+      "simplicity": 5,
+      "effectiveness": 2,
+      "time": "3+ days",
+      "participants": "n/a",
+      "research_type": "Qualitative",
+      "worksheets": [],
+      "on_poster": true,
+      "file": "methods/11-netnography.md"
+    },
+    {
+      "id": "12",
+      "n": 12,
+      "slug": "mystery-shopping",
+      "title": "Mystery Shopping",
+      "poster_label": "Mystery Shopping",
+      "phase": "research",
+      "poster_groups": [
+        "research/research-deep"
+      ],
+      "also_in": [],
+      "summary": "An established tactic for evaluating service quality and learning about competing products. It can also be highly effective for creating empathy for the user.",
+      "hcd_stages": [
+        "Explore",
+        "Test"
+      ],
+      "simplicity": 3,
+      "effectiveness": 4,
+      "time": "n/a",
+      "participants": "n/a",
+      "research_type": "Qualitative",
+      "worksheets": [],
+      "on_poster": true,
+      "file": "methods/12-mystery-shopping.md"
+    },
+    {
+      "id": "13",
+      "n": 13,
+      "slug": "moodboards",
+      "title": "Moodboards",
+      "poster_label": "Moodboards",
+      "phase": "research",
+      "poster_groups": [
+        "research/research-deep"
+      ],
+      "also_in": [],
+      "summary": "In the early stages of design you can ask users to create and describe a moodboard consisting of text, quotes, images etc. to describe their relationship to the topic at hand.",
+      "hcd_stages": [
+        "Explore"
+      ],
+      "simplicity": 4,
+      "effectiveness": 3,
+      "time": "3-5 days",
+      "participants": "5-10",
+      "research_type": "Qualitative",
+      "worksheets": [],
+      "on_poster": true,
+      "file": "methods/13-moodboards.md"
+    },
+    {
+      "id": "14",
+      "n": 14,
+      "slug": "card-sorting",
+      "title": "Card Sorting",
+      "poster_label": "Card Sorting",
+      "phase": "research",
+      "poster_groups": [],
+      "also_in": [],
+      "summary": "Use this fast and easy method of organizing cards to generate insights on what’s important to your users as well as how they think about the problem.",
+      "hcd_stages": [
+        "Explore"
+      ],
+      "simplicity": 5,
+      "effectiveness": 3,
+      "time": "30 mins",
+      "participants": "5-10",
+      "research_type": "Qualitative",
+      "worksheets": [],
+      "on_poster": false,
+      "file": "methods/14-card-sorting.md"
+    },
+    {
+      "id": "15",
+      "n": 15,
+      "slug": "personas",
+      "title": "Personas",
+      "poster_label": "Personas",
+      "phase": "research",
+      "poster_groups": [
+        "research/research-light",
+        "research/research-deep"
+      ],
+      "also_in": [],
+      "summary": "Personas are representations of archetypes of users that share similar knowledge, goals and behaviors. Good Personas are a result of thorough user research and help to keep design process connected to real people.",
+      "hcd_stages": [
+        "All"
+      ],
+      "simplicity": 3,
+      "effectiveness": 4,
+      "time": "3 - 8 hours",
+      "participants": "Team members",
+      "research_type": "-",
+      "worksheets": [
+        "persona"
+      ],
+      "on_poster": true,
+      "file": "methods/15-personas.md"
+    },
+    {
+      "id": "16",
+      "n": 16,
+      "slug": "empathy-maps",
+      "title": "Empathy Maps",
+      "poster_label": "Empathy Maps",
+      "phase": "research",
+      "poster_groups": [
+        "research/research-light",
+        "research/research-deep"
+      ],
+      "also_in": [],
+      "summary": "Creation of an Empathy Map is a collaborative exercise that helps to enhance an emotional picture of your users, as well as to create a shared empathy for them among team members.",
+      "hcd_stages": [
+        "Explore"
+      ],
+      "simplicity": 4,
+      "effectiveness": 3,
+      "time": "30 - 90 mins",
+      "participants": "Design Team",
+      "research_type": "Qualitative",
+      "worksheets": [
+        "empathy-map-canvas"
+      ],
+      "on_poster": true,
+      "file": "methods/16-empathy-maps.md"
+    },
+    {
+      "id": "17",
+      "n": 17,
+      "slug": "emotional-journey-map",
+      "title": "Emotional Journey Map",
+      "poster_label": "Emotional Journey Map",
+      "phase": "research",
+      "poster_groups": [
+        "research/research-light",
+        "research/research-deep"
+      ],
+      "also_in": [],
+      "summary": "Visualization of the total experience, including actions, thoughts and feelings, that users have to go through to accomplish a particular goal.",
+      "hcd_stages": [
+        "Explore"
+      ],
+      "simplicity": 3,
+      "effectiveness": 5,
+      "time": "3 - 8 hours",
+      "participants": "Team members",
+      "research_type": "-",
+      "worksheets": [
+        "emotional-journey-map",
+        "storyboarding-canvas"
+      ],
+      "on_poster": true,
+      "file": "methods/17-emotional-journey-map.md"
+    },
+    {
+      "id": "18",
+      "n": 18,
+      "slug": "mindmap",
+      "title": "Mindmap",
+      "poster_label": "Mindmap",
+      "phase": "research",
+      "poster_groups": [
+        "research/research-light",
+        "research/research-deep"
+      ],
+      "also_in": [],
+      "summary": "Mindmaps help to organize information by association and provide a bird-eye view of the design problem.",
+      "hcd_stages": [
+        "Explore"
+      ],
+      "simplicity": 4,
+      "effectiveness": 3,
+      "time": "1 hour",
+      "participants": "Design Team",
+      "research_type": "Qualitative",
+      "worksheets": [],
+      "on_poster": true,
+      "file": "methods/18-mindmap.md"
+    },
+    {
+      "id": "19",
+      "n": 19,
+      "slug": "aeiou-framework",
+      "title": "AEIOU Framework",
+      "poster_label": "AEIOU Framework",
+      "phase": "research",
+      "poster_groups": [
+        "research/research-deep"
+      ],
+      "also_in": [],
+      "summary": "One of the popular frameworks to bring structure to field research by helping to organize the context of inquiry. AEIOU stands for Activities, Environments, Interactions, Objects and Users.",
+      "hcd_stages": [
+        "Explore"
+      ],
+      "simplicity": 3,
+      "effectiveness": 3,
+      "time": "30 - 120 mins",
+      "participants": "3 - 10",
+      "research_type": "Qualitative",
+      "worksheets": [
+        "aeiou-worksheet"
+      ],
+      "on_poster": true,
+      "file": "methods/19-aeiou-framework.md"
+    },
+    {
+      "id": "20",
+      "n": 20,
+      "slug": "poems-framework",
+      "title": "POEMS Framework",
+      "poster_label": "POEMS Framework",
+      "phase": "research",
+      "poster_groups": [
+        "research/research-deep"
+      ],
+      "also_in": [],
+      "summary": "One of the popular frameworks to bring structure to field research by helping to organize the context of inquiry. POEMS stands for People, Objects, Environments, Messages and Services.",
+      "hcd_stages": [
+        "Explore"
+      ],
+      "simplicity": 3,
+      "effectiveness": 3,
+      "time": "30 - 120 mins",
+      "participants": "3 - 10",
+      "research_type": "Qualitative",
+      "worksheets": [
+        "poems-worksheet"
+      ],
+      "on_poster": true,
+      "file": "methods/20-poems-framework.md"
+    },
+    {
+      "id": "21",
+      "n": 21,
+      "slug": "content-audit",
+      "title": "Content Audit",
+      "poster_label": "Content Audit",
+      "phase": "improve-measure",
+      "poster_groups": [
+        "improve-measure/improve"
+      ],
+      "also_in": [],
+      "summary": "Content Audit is an exercise of making a big list of all available content and information on a site.",
+      "hcd_stages": [
+        "Explore"
+      ],
+      "simplicity": 3,
+      "effectiveness": 4,
+      "time": "5 - 10 days",
+      "participants": "1 UX Researcher",
+      "research_type": "Qualitative",
+      "worksheets": [
+        "content-audit-worksheet"
+      ],
+      "on_poster": true,
+      "file": "methods/21-content-audit.md"
+    },
+    {
+      "id": "22",
+      "n": 22,
+      "slug": "design-thinking-workshop",
+      "title": "Design Thinking Workshop",
+      "poster_label": "Design Thinking Workshop",
+      "phase": "ideate",
+      "poster_groups": [
+        "ideate/ideation"
+      ],
+      "also_in": [],
+      "summary": "Design Thinking Workshops are great for kick-starting projects and demonstrating to stakeholders how Human-Centered Design works.",
+      "hcd_stages": [
+        "Explore"
+      ],
+      "simplicity": 3,
+      "effectiveness": 3,
+      "time": "4 - 16 hours",
+      "participants": "10 - 30",
+      "research_type": "Qualitative",
+      "worksheets": [
+        "brainstorming-rules",
+        "persona",
+        "empathy-map-canvas",
+        "emotional-journey-map",
+        "storyboarding-canvas",
+        "stakeholder-map"
+      ],
+      "on_poster": true,
+      "file": "methods/22-design-thinking-workshop.md"
+    },
+    {
+      "id": "23",
+      "n": 23,
+      "slug": "product-love-letters",
+      "title": "Product Love Letters",
+      "poster_label": "Product Love Letters",
+      "phase": "research",
+      "poster_groups": [
+        "research/research-deep",
+        "improve-measure/improve"
+      ],
+      "also_in": [
+        "improve-measure"
+      ],
+      "summary": "A fun and exciting way to understand how users feel about the products they use, in which you simply ask them to write either a love letter or a break-up letter to their product, listing all the reasons for doing so.",
+      "hcd_stages": [
+        "Explore",
+        "Test"
+      ],
+      "simplicity": 5,
+      "effectiveness": 4,
+      "time": "15 - 30 mins",
+      "participants": "5 - 10",
+      "research_type": "Qualitative",
+      "worksheets": [],
+      "on_poster": true,
+      "file": "methods/23-product-love-letters.md"
+    },
+    {
+      "id": "24",
+      "n": 24,
+      "slug": "task-analysis",
+      "title": "Task Analysis",
+      "poster_label": "Task Analysis",
+      "phase": "improve-measure",
+      "poster_groups": [
+        "improve-measure/improve"
+      ],
+      "also_in": [],
+      "summary": "Analyzing key tasks that users are trying to accomplish with your system. Together with Analytics and Content Audit, it is a powerful and a necessary step for any site (re-)design projects.",
+      "hcd_stages": [
+        "Explore"
+      ],
+      "simplicity": 2,
+      "effectiveness": 4,
+      "time": "n/a",
+      "participants": "n/a",
+      "research_type": "Qualitative",
+      "worksheets": [
+        "jtbd-canvas",
+        "content-audit-worksheet"
+      ],
+      "on_poster": true,
+      "file": "methods/24-task-analysis.md"
+    },
+    {
+      "id": "25",
+      "n": 25,
+      "slug": "web-analytics",
+      "title": "Web Analytics",
+      "poster_label": "Web Analytics",
+      "phase": "improve-measure",
+      "poster_groups": [
+        "improve-measure/improve"
+      ],
+      "also_in": [],
+      "summary": "Looking at web analytics will give you lots of information on everything from underperforming pages to most popular sections. It’s especially valuable for funnel-based websites.",
+      "hcd_stages": [
+        "Test"
+      ],
+      "simplicity": 2,
+      "effectiveness": 5,
+      "time": "n/a",
+      "participants": "Product Team",
+      "research_type": "Quantitative",
+      "worksheets": [
+        "kpi-tracker"
+      ],
+      "on_poster": true,
+      "file": "methods/25-web-analytics.md"
+    },
+    {
+      "id": "26",
+      "n": 26,
+      "slug": "how-might-we-questions",
+      "title": "How Might We Questions",
+      "poster_label": "“How Might We” Questions",
+      "phase": "ideate",
+      "poster_groups": [
+        "ideate/ideation"
+      ],
+      "also_in": [],
+      "summary": "Insights generated during initial research are best summarized in the form of “How might we…”. It’s constructive, as it implies that there’s a solution without suggesting what the solution might be.",
+      "hcd_stages": [
+        "Explore",
+        "Imagine"
+      ],
+      "simplicity": 5,
+      "effectiveness": 4,
+      "time": "30 mins",
+      "participants": "Design Team",
+      "research_type": "n/a",
+      "worksheets": [
+        "how-might-we-canvas"
+      ],
+      "on_poster": true,
+      "file": "methods/26-how-might-we-questions.md"
+    },
+    {
+      "id": "27",
+      "n": 27,
+      "slug": "crazy-8s",
+      "title": "Crazy 8s",
+      "poster_label": "Crazy 8’s Method",
+      "phase": "ideate",
+      "poster_groups": [
+        "ideate/ideation"
+      ],
+      "also_in": [],
+      "summary": "Simple ideation method for capturing a wide range of diverse ideas. Could be done individually or in a group.",
+      "hcd_stages": [
+        "Imagine"
+      ],
+      "simplicity": 5,
+      "effectiveness": 4,
+      "time": "10 - 30 mins",
+      "participants": "Team members",
+      "research_type": "-",
+      "worksheets": [
+        "crazy-8s-canvas",
+        "how-might-we-canvas"
+      ],
+      "on_poster": true,
+      "file": "methods/27-crazy-8s.md"
+    },
+    {
+      "id": "28",
+      "n": 28,
+      "slug": "brainstorming-and-affinity-mapping",
+      "title": "Brainstorming and Affinity Mapping",
+      "poster_label": "Brainstorming",
+      "phase": "ideate",
+      "poster_groups": [
+        "ideate/ideation"
+      ],
+      "also_in": [],
+      "summary": "One of the simplest and most universal techniques for generating and synthesizing ideas into common themes and insights.",
+      "hcd_stages": [
+        "Explore",
+        "Imagine"
+      ],
+      "simplicity": 5,
+      "effectiveness": 4,
+      "time": "5 - 15 mins",
+      "participants": "n/a",
+      "research_type": "Qualitative",
+      "worksheets": [
+        "brainstorming-rules"
+      ],
+      "on_poster": true,
+      "file": "methods/28-brainstorming-and-affinity-mapping.md"
+    },
+    {
+      "id": "29",
+      "n": 29,
+      "slug": "dot-voting",
+      "title": "Dot Voting",
+      "poster_label": "Dot Voting",
+      "phase": "ideate",
+      "poster_groups": [
+        "ideate/ideation"
+      ],
+      "also_in": [],
+      "summary": "Dead-simple and powerful technique for making decisions quickly and transparently without excessive discussions, politics and power struggles.",
+      "hcd_stages": [
+        "Imagine",
+        "Test"
+      ],
+      "simplicity": 5,
+      "effectiveness": 5,
+      "time": "5 Minutes",
+      "participants": "5+",
+      "research_type": "n/a",
+      "worksheets": [],
+      "on_poster": true,
+      "file": "methods/29-dot-voting.md"
+    },
+    {
+      "id": "30",
+      "n": 30,
+      "slug": "concept-monsters",
+      "title": "Concept Monsters",
+      "poster_label": "Concept Monsters",
+      "phase": "ideate",
+      "poster_groups": [
+        "ideate/ideation"
+      ],
+      "also_in": [],
+      "summary": "Concept Monsters is a fun ideation exercise where you push yourself to think of radical new ideas by combining 2 or more concepts from unrelated fields (e.g. what could the LinkedIn of animals look like)?",
+      "hcd_stages": [
+        "Imagine"
+      ],
+      "simplicity": 4,
+      "effectiveness": 3,
+      "time": "30 - 60 minutes",
+      "participants": "Design Team",
+      "research_type": "n/a",
+      "worksheets": [],
+      "on_poster": true,
+      "file": "methods/30-concept-monsters.md"
+    },
+    {
+      "id": "31",
+      "n": 31,
+      "slug": "sketching",
+      "title": "Sketching",
+      "poster_label": "Sketching",
+      "phase": "prototype",
+      "poster_groups": [
+        "prototype/prototyping"
+      ],
+      "also_in": [],
+      "summary": "Sketches are easy to produce and allow for quick visualization, testing and de-risking of ideas with users and the team before development starts and resources are committed.",
+      "hcd_stages": [
+        "Imagine",
+        "Test"
+      ],
+      "simplicity": 5,
+      "effectiveness": 4,
+      "time": "15 - 30 mins",
+      "participants": "Team members",
+      "research_type": "-",
+      "worksheets": [],
+      "on_poster": true,
+      "file": "methods/31-sketching.md"
+    },
+    {
+      "id": "32",
+      "n": 32,
+      "slug": "storyboarding",
+      "title": "Storyboarding",
+      "poster_label": "Storyboarding",
+      "phase": "prototype",
+      "poster_groups": [
+        "prototype/prototyping"
+      ],
+      "also_in": [],
+      "summary": "Technique used by filmmakers to visualize the experience. Best used in combination with Emotional Journey Map to create empathy for the user, or as a prototype of a new service-based experience.",
+      "hcd_stages": [
+        "All"
+      ],
+      "simplicity": 4,
+      "effectiveness": 3,
+      "time": "30 - 90 mins",
+      "participants": "Team members",
+      "research_type": "-",
+      "worksheets": [
+        "storyboarding-canvas"
+      ],
+      "on_poster": true,
+      "file": "methods/32-storyboarding.md"
+    },
+    {
+      "id": "33",
+      "n": 33,
+      "slug": "roleplay",
+      "title": "Roleplay",
+      "poster_label": "Roleplay",
+      "phase": "prototype",
+      "poster_groups": [
+        "prototype/prototyping"
+      ],
+      "also_in": [],
+      "summary": "Through roleplay, you can rapidly test ideas and interactions to get feedback. Just pretend what it would be like to interact with that branch employee or even that sign-up form in real life!",
+      "hcd_stages": [
+        "Imagine"
+      ],
+      "simplicity": 4,
+      "effectiveness": 2,
+      "time": "5 - 10 mins",
+      "participants": "Design Team",
+      "research_type": "Qualitative",
+      "worksheets": [
+        "persona"
+      ],
+      "on_poster": true,
+      "file": "methods/33-roleplay.md"
+    },
+    {
+      "id": "34",
+      "n": 34,
+      "slug": "future-trends-workshop",
+      "title": "Future Trends Workshop",
+      "poster_label": "Future Trends Workshop",
+      "phase": "research",
+      "poster_groups": [
+        "research/research-deep"
+      ],
+      "also_in": [],
+      "summary": "To ensure that you’re designing for the future, get together with your team and immediate stakeholders to identify key future trends that will be driving your industry.",
+      "hcd_stages": [
+        "Imagine"
+      ],
+      "simplicity": 4,
+      "effectiveness": 3,
+      "time": "60 - 90 minutes",
+      "participants": "Product Team, Key Stakeholders",
+      "research_type": "Qualitative",
+      "worksheets": [
+        "future-trends-worksheet"
+      ],
+      "on_poster": true,
+      "file": "methods/34-future-trends-workshop.md"
+    },
+    {
+      "id": "35",
+      "n": 35,
+      "slug": "usability-testing",
+      "title": "Usability Testing",
+      "poster_label": "Usability Testing",
+      "phase": "design-launch",
+      "poster_groups": [
+        "design-launch/pre-launch-testing",
+        "improve-measure/improve"
+      ],
+      "also_in": [
+        "improve-measure"
+      ],
+      "summary": "Watch, listen and take notes as participants interact with your prototype, trying to complete typical tasks. Testing with just 5 users uncovers 80% of usability problems and it can be done quickly and easily with basic resources.",
+      "hcd_stages": [
+        "Test"
+      ],
+      "simplicity": 3,
+      "effectiveness": 5,
+      "time": "30 - 60 mins / test",
+      "participants": "5",
+      "research_type": "Qualitative",
+      "worksheets": [
+        "usability-test-plan",
+        "usability-report"
+      ],
+      "on_poster": true,
+      "file": "methods/35-usability-testing.md"
+    },
+    {
+      "id": "36",
+      "n": 36,
+      "slug": "expert-usability-review",
+      "title": "Expert Usability Review",
+      "poster_label": "Expert Usability Review",
+      "phase": "design-launch",
+      "poster_groups": [
+        "design-launch/pre-launch-testing",
+        "improve-measure/improve"
+      ],
+      "also_in": [
+        "improve-measure"
+      ],
+      "summary": "An experienced UX practitioner evaluates usability of the product to quickly identify the biggest and most common usability issues.",
+      "hcd_stages": [
+        "Test"
+      ],
+      "simplicity": 3,
+      "effectiveness": 3,
+      "time": "30 - 90 mins",
+      "participants": "0",
+      "research_type": "Qualitative",
+      "worksheets": [
+        "jakob-nielsens-10-usability-heuristics",
+        "usability-scorecard",
+        "usability-report"
+      ],
+      "on_poster": true,
+      "file": "methods/36-expert-usability-review.md"
+    },
+    {
+      "id": "37",
+      "n": 37,
+      "slug": "concept-testing",
+      "title": "Concept Testing",
+      "poster_label": "Concept Testing",
+      "phase": "prototype",
+      "poster_groups": [
+        "prototype/prototyping"
+      ],
+      "also_in": [],
+      "summary": "Get rapid feedback on various concept ideas by spontaneously finding potential users and presenting to them an approximation of essential features of the final solution.",
+      "hcd_stages": [
+        "Test"
+      ],
+      "simplicity": 3,
+      "effectiveness": 3,
+      "time": "30 - 90 mins",
+      "participants": "3 - 5",
+      "research_type": "Qualitative",
+      "worksheets": [
+        "concept-testing-plan"
+      ],
+      "on_poster": true,
+      "file": "methods/37-concept-testing.md"
+    },
+    {
+      "id": "38",
+      "n": 38,
+      "slug": "prototyping-physical-spaces-and-objects",
+      "title": "Prototyping Physical Spaces and Objects",
+      "poster_label": "Physical Prototyping",
+      "phase": "prototype",
+      "poster_groups": [
+        "prototype/prototyping"
+      ],
+      "also_in": [],
+      "summary": "There’s a range of prototyping tools available if you’re looking to create a mock-up of a physical product or environment.",
+      "hcd_stages": [
+        "Explore",
+        "Imagine"
+      ],
+      "simplicity": 2,
+      "effectiveness": 4,
+      "time": "15 mins +",
+      "participants": "n/a",
+      "research_type": "n/a",
+      "worksheets": [
+        "hypothesis-testing-canvas"
+      ],
+      "on_poster": true,
+      "file": "methods/38-prototyping-physical-spaces-and-objects.md"
+    },
+    {
+      "id": "39",
+      "n": 39,
+      "slug": "value-proposition",
+      "title": "Value Proposition",
+      "poster_label": "Value Proposition",
+      "phase": "design-launch",
+      "poster_groups": [
+        "design-launch/go-to-market"
+      ],
+      "also_in": [],
+      "summary": "Value Proposition is a simple statement that reflects the core reason why your customers should chose your product and how it’s different from competition.",
+      "hcd_stages": [
+        "Imagine"
+      ],
+      "simplicity": 3,
+      "effectiveness": 5,
+      "time": "n/a",
+      "participants": "Leadership + Design Teams",
+      "research_type": "n/a",
+      "worksheets": [
+        "value-proposition-canvas"
+      ],
+      "on_poster": true,
+      "file": "methods/39-value-proposition.md"
+    },
+    {
+      "id": "40",
+      "n": 40,
+      "slug": "brand-pitch",
+      "title": "Brand Pitch",
+      "poster_label": "Brand Pitch",
+      "phase": "design-launch",
+      "poster_groups": [
+        "design-launch/go-to-market"
+      ],
+      "also_in": [],
+      "summary": "If you truly want to stand out from the noise, it’s not enough to just have a good product and a delightful experience. You need to tell a story — it will then become the foundation of your brand.",
+      "hcd_stages": [
+        "Test"
+      ],
+      "simplicity": 2,
+      "effectiveness": 3,
+      "time": "1 hour",
+      "participants": "Product and Leadership Teams",
+      "research_type": "Qualitative",
+      "worksheets": [
+        "brand-pitch-worksheet"
+      ],
+      "on_poster": true,
+      "file": "methods/40-brand-pitch.md"
+    },
+    {
+      "id": "41",
+      "n": 41,
+      "slug": "sitemap",
+      "title": "Sitemap",
+      "poster_label": "Sitemap",
+      "phase": "improve-measure",
+      "poster_groups": [
+        "improve-measure/improve"
+      ],
+      "also_in": [],
+      "summary": "Sitemaps are useful in demonstrating the overall structure of your site or app, as well as the intended user flows. It’s usually considered to be one of the key design artefacts and is used by business and development.",
+      "hcd_stages": [
+        "Test"
+      ],
+      "simplicity": 4,
+      "effectiveness": 2,
+      "time": "3 - 8 hours",
+      "participants": "n/a",
+      "research_type": "n/a",
+      "worksheets": [],
+      "on_poster": true,
+      "file": "methods/41-sitemap.md"
+    },
+    {
+      "id": "42",
+      "n": 42,
+      "slug": "eyetracking",
+      "title": "Eyetracking",
+      "poster_label": "Eyetracking",
+      "phase": "improve-measure",
+      "poster_groups": [
+        "improve-measure/improve"
+      ],
+      "also_in": [],
+      "summary": "An advanced usability testing technique for identifying where on the page your users are looking while interacting with your service.",
+      "hcd_stages": [
+        "Test"
+      ],
+      "simplicity": 1,
+      "effectiveness": 3,
+      "time": "n/a",
+      "participants": "25 - 50",
+      "research_type": "Quantitative & Qualitative",
+      "worksheets": [],
+      "on_poster": true,
+      "file": "methods/42-eyetracking.md"
+    },
+    {
+      "id": "43",
+      "n": 43,
+      "slug": "net-promoter-score",
+      "title": "Net Promoter Score",
+      "poster_label": "Net Promoter Score",
+      "phase": "improve-measure",
+      "poster_groups": [
+        "improve-measure/measure"
+      ],
+      "also_in": [],
+      "summary": "Net Promoter Score (NPS) is a widespread proxy metric for measuring how your customers feel about your product or service overall.",
+      "hcd_stages": [
+        "Test"
+      ],
+      "simplicity": 4,
+      "effectiveness": 3,
+      "time": "n/a",
+      "participants": "100+",
+      "research_type": "Quantitative",
+      "worksheets": [
+        "nps-questionnaire",
+        "nps-worksheet"
+      ],
+      "on_poster": true,
+      "file": "methods/43-net-promoter-score.md"
+    },
+    {
+      "id": "44",
+      "n": 44,
+      "slug": "time-on-task",
+      "title": "Time on Task",
+      "poster_label": "Time on Task",
+      "phase": "improve-measure",
+      "poster_groups": [
+        "improve-measure/measure"
+      ],
+      "also_in": [],
+      "summary": "Understanding how long something takes is straightforward, which is why Time on Task is one of the core usability metrics.",
+      "hcd_stages": [
+        "Test"
+      ],
+      "simplicity": 2,
+      "effectiveness": 4,
+      "time": "15 mins",
+      "participants": "5+",
+      "research_type": "Quantitative",
+      "worksheets": [],
+      "on_poster": true,
+      "file": "methods/44-time-on-task.md"
+    },
+    {
+      "id": "45",
+      "n": 45,
+      "slug": "a-b-testing",
+      "title": "A/B Testing",
+      "poster_label": "A/B Testing",
+      "phase": "improve-measure",
+      "poster_groups": [
+        "improve-measure/improve"
+      ],
+      "also_in": [],
+      "summary": "A technique for randomly splitting the traffic to your service and showing each stream a slightly different version to determine which one performs better.",
+      "hcd_stages": [
+        "Test"
+      ],
+      "simplicity": 2,
+      "effectiveness": 3,
+      "time": "n/a",
+      "participants": "10,000+ visitors",
+      "research_type": "Quantitative",
+      "worksheets": [
+        "hypothesis-testing-canvas"
+      ],
+      "on_poster": true,
+      "file": "methods/45-a-b-testing.md"
+    },
+    {
+      "id": "46",
+      "n": 46,
+      "slug": "user-stories",
+      "title": "User Stories",
+      "poster_label": "User Stories",
+      "phase": "design-launch",
+      "poster_groups": [
+        "design-launch/handoff"
+      ],
+      "also_in": [],
+      "summary": "De-facto format of communicating requirements within agile teams.",
+      "hcd_stages": [
+        "Test"
+      ],
+      "simplicity": 4,
+      "effectiveness": 3,
+      "time": "2 - 8 hours / sprint",
+      "participants": "Product Team",
+      "research_type": "Qualitative",
+      "worksheets": [
+        "user-story-worksheet"
+      ],
+      "on_poster": true,
+      "file": "methods/46-user-stories.md"
+    },
+    {
+      "id": "47",
+      "n": 47,
+      "slug": "style-guides",
+      "title": "Style Guides",
+      "poster_label": "Style Guides",
+      "phase": "design-launch",
+      "poster_groups": [
+        "design-launch/mvp-design"
+      ],
+      "also_in": [],
+      "summary": "Detailed descriptions of UI elements for alignment and consistency between design teams.",
+      "hcd_stages": [
+        "Test"
+      ],
+      "simplicity": 2,
+      "effectiveness": 3,
+      "time": "15 mins+",
+      "participants": "Design team",
+      "research_type": "Qualitative",
+      "worksheets": [],
+      "on_poster": true,
+      "file": "methods/47-style-guides.md"
+    },
+    {
+      "id": "48",
+      "n": 48,
+      "slug": "ui-design",
+      "title": "UI Design",
+      "poster_label": "UI Design",
+      "phase": "design-launch",
+      "poster_groups": [
+        "design-launch/mvp-design"
+      ],
+      "also_in": [],
+      "summary": "Use a tool like Figma to create high quality “final” visual User Interface (UI) designs of your solution.",
+      "hcd_stages": [
+        "Imagine"
+      ],
+      "simplicity": 1,
+      "effectiveness": 5,
+      "time": "1 - 30 days",
+      "participants": "n/a",
+      "research_type": "n/a",
+      "worksheets": [],
+      "on_poster": true,
+      "file": "methods/48-ui-design.md"
+    },
+    {
+      "id": "49",
+      "n": 49,
+      "slug": "responsive-design",
+      "title": "Responsive Design",
+      "poster_label": "Responsive Design",
+      "phase": "design-launch",
+      "poster_groups": [
+        "design-launch/mvp-design"
+      ],
+      "also_in": [],
+      "summary": "In the age of device proliferation, it’s imperative to consider the use-cases and the quality of experience on various devices. Responsive Design is the most common approach.",
+      "hcd_stages": [
+        "Test"
+      ],
+      "simplicity": 2,
+      "effectiveness": 5,
+      "time": "n/a",
+      "participants": "n/a",
+      "research_type": "Qualitative",
+      "worksheets": [],
+      "on_poster": true,
+      "file": "methods/49-responsive-design.md"
+    },
+    {
+      "id": "50",
+      "n": 50,
+      "slug": "system-usability-scale",
+      "title": "System Usability Scale",
+      "poster_label": "System Usability Scale",
+      "phase": "improve-measure",
+      "poster_groups": [
+        "improve-measure/measure"
+      ],
+      "also_in": [],
+      "summary": "Industry standard for quickly and effectively measuring if a system is usable in a general sense.",
+      "hcd_stages": [
+        "Test"
+      ],
+      "simplicity": 4,
+      "effectiveness": 3,
+      "time": "15 mins",
+      "participants": "5 - 10",
+      "research_type": "Quantitative",
+      "worksheets": [
+        "system-usability-scale-test-template",
+        "system-usability-scale-score-analyzer"
+      ],
+      "on_poster": true,
+      "file": "methods/50-system-usability-scale.md"
+    }
+  ],
+  "worksheets": [
+    {
+      "slug": "aeiou-worksheet",
+      "title": "AEIOU Worksheet",
+      "description": "Structure field observations into Activities, Environments, Interactions, Objects and Users.",
+      "methods": [
+        "19"
+      ],
+      "fields": [
+        "Context",
+        "Observer",
+        "Date",
+        "Activities",
+        "Environments",
+        "Interactions",
+        "Objects",
+        "Users",
+        "Other notes"
+      ],
+      "source": "Worksheets/AEIOU Worksheet.pdf",
+      "preview": "worksheets/previews/aeiou-worksheet.png",
+      "file": "worksheets/aeiou-worksheet.md"
+    },
+    {
+      "slug": "brainstorming-rules",
+      "title": "Brainstorming Rules",
+      "description": "A poster to put up in the room before any brainstorming session.",
+      "methods": [
+        "22",
+        "28"
+      ],
+      "fields": [],
+      "source": "Worksheets/Brainstorming Rules.pdf",
+      "preview": "worksheets/previews/brainstorming-rules.png",
+      "file": "worksheets/brainstorming-rules.md"
+    },
+    {
+      "slug": "brand-pitch-worksheet",
+      "title": "Brand Pitch Worksheet",
+      "description": "Fill in the blanks to draft a one-paragraph brand pitch.",
+      "methods": [
+        "40"
+      ],
+      "fields": [
+        "Target customer",
+        "Need",
+        "Product name",
+        "What does the product do?",
+        "Emotional benefits",
+        "Competing alternatives",
+        "Long-term vision"
+      ],
+      "source": "Worksheets/Brand Pitch Worksheet.pdf",
+      "preview": "worksheets/previews/brand-pitch-worksheet.png",
+      "file": "worksheets/brand-pitch-worksheet.md"
+    },
+    {
+      "slug": "concept-testing-plan",
+      "title": "Concept Testing Plan",
+      "description": "Plan a quick concept test session.",
+      "methods": [
+        "37"
+      ],
+      "fields": [
+        "Research goals",
+        "Test location",
+        "Interviewee profile",
+        "Introduction",
+        "Testing scope",
+        "Questions",
+        "Summary and findings"
+      ],
+      "source": "Worksheets/Concept Testing Plan.pdf",
+      "preview": "worksheets/previews/concept-testing-plan.png",
+      "file": "worksheets/concept-testing-plan.md"
+    },
+    {
+      "slug": "content-audit-worksheet",
+      "title": "Content Audit Worksheet",
+      "description": "One sheet per page of the site you are auditing.",
+      "methods": [
+        "21",
+        "24"
+      ],
+      "fields": [
+        "Page name and title",
+        "URL",
+        "Location on site",
+        "On-page navigation",
+        "Page visitors",
+        "Page performance"
+      ],
+      "source": "Worksheets/Content Audit Worksheet.pdf",
+      "preview": "worksheets/previews/content-audit-worksheet.png",
+      "file": "worksheets/content-audit-worksheet.md"
+    },
+    {
+      "slug": "contextual-inquiry-plan",
+      "title": "Contextual Inquiry Plan",
+      "description": "Plan what you want to learn, and when, where and with whom you will observe.",
+      "methods": [
+        "07"
+      ],
+      "fields": [
+        "Research goals",
+        "Recruitment",
+        "Study summary and conclusion"
+      ],
+      "source": "Worksheets/Contextual Inquiry Plan.pdf",
+      "preview": "worksheets/previews/contextual-inquiry-plan.png",
+      "file": "worksheets/contextual-inquiry-plan.md"
+    },
+    {
+      "slug": "contextual-inquiry-report",
+      "title": "Contextual Inquiry Report",
+      "description": "Fill in during and right after each observation session.",
+      "methods": [
+        "07"
+      ],
+      "fields": [
+        "Participant’s name and role",
+        "Time and location",
+        "Observer",
+        "Study summary"
+      ],
+      "source": "Worksheets/Contextual Inquiry Report.pdf",
+      "preview": "worksheets/previews/contextual-inquiry-report.png",
+      "file": "worksheets/contextual-inquiry-report.md"
+    },
+    {
+      "slug": "crazy-8s-canvas",
+      "title": "Crazy 8s Canvas",
+      "description": "Fold a sheet into eight panels and sketch one idea per panel in eight minutes.",
+      "methods": [
+        "27"
+      ],
+      "fields": [
+        "Problem statement"
+      ],
+      "source": "Worksheets/Crazy 8s canvas.pdf",
+      "preview": "worksheets/previews/crazy-8s-canvas.png",
+      "file": "worksheets/crazy-8s-canvas.md"
+    },
+    {
+      "slug": "digital-recording-release-form",
+      "title": "Digital Recording Release Form",
+      "description": "Have participants sign this before any recorded session.",
+      "methods": [
+        "06"
+      ],
+      "fields": [
+        "Your signature",
+        "Date",
+        "Please print your name"
+      ],
+      "source": "Worksheets/Recording Release Form.pdf",
+      "preview": "worksheets/previews/digital-recording-release-form.png",
+      "file": "worksheets/digital-recording-release-form.md"
+    },
+    {
+      "slug": "emotional-journey-map",
+      "title": "Emotional Journey Map",
+      "description": "Map the steps, thoughts and feelings of a persona as they try to accomplish a task.",
+      "methods": [
+        "17",
+        "22"
+      ],
+      "fields": [
+        "Persona",
+        "The task that the user is trying to accomplish",
+        "Time / cost to the user",
+        "Notes"
+      ],
+      "source": "Worksheets/Journey Map Template.pdf",
+      "preview": "worksheets/previews/emotional-journey-map.png",
+      "file": "worksheets/emotional-journey-map.md"
+    },
+    {
+      "slug": "empathy-map-canvas",
+      "title": "Empathy Map Canvas",
+      "description": "Map what a persona thinks, sees, hears and senses while pursuing a goal.",
+      "methods": [
+        "16",
+        "22"
+      ],
+      "fields": [
+        "Persona name",
+        "Goal (or Job to Be Done)",
+        "Thinking",
+        "Seeing / Hearing / Sensing",
+        "Influences"
+      ],
+      "source": "Worksheets/Empathy Map Canvas.pdf",
+      "preview": "worksheets/previews/empathy-map-canvas.png",
+      "file": "worksheets/empathy-map-canvas.md"
+    },
+    {
+      "slug": "expert-interview-canvas",
+      "title": "Expert Interview Canvas",
+      "description": "Capture one expert interview per sheet.",
+      "methods": [
+        "10"
+      ],
+      "fields": [
+        "Interview date",
+        "Expert / interviewee",
+        "Interview method",
+        "Expert background / notes",
+        "Questions and answers"
+      ],
+      "source": "Worksheets/Expert Interview Canvas.pdf",
+      "preview": "worksheets/previews/expert-interview-canvas.png",
+      "file": "worksheets/expert-interview-canvas.md"
+    },
+    {
+      "slug": "future-trends-worksheet",
+      "title": "Future Trends Worksheet",
+      "description": "One sheet per trend discussed in the workshop.",
+      "methods": [
+        "34"
+      ],
+      "fields": [
+        "Trend",
+        "Type",
+        "Potential impact (1–10)",
+        "Opportunities",
+        "Threats",
+        "Required action"
+      ],
+      "source": "Worksheets/Future Trends Worksheet.pdf",
+      "preview": "worksheets/previews/future-trends-worksheet.png",
+      "file": "worksheets/future-trends-worksheet.md"
+    },
+    {
+      "slug": "how-might-we-canvas",
+      "title": "“How Might We…” Canvas",
+      "description": "Turn a research insight into a well-framed opportunity question.",
+      "methods": [
+        "26",
+        "27"
+      ],
+      "fields": [
+        "Insight",
+        "Key considerations",
+        "‘How might we…’ question",
+        "‘How might we…’ question (iteration 1)",
+        "‘How might we…’ question (iteration 2)"
+      ],
+      "source": "Worksheets/How Might We Canvas.pdf",
+      "preview": "worksheets/previews/how-might-we-canvas.png",
+      "file": "worksheets/how-might-we-canvas.md"
+    },
+    {
+      "slug": "hypothesis-testing-canvas",
+      "title": "Hypothesis Testing Canvas",
+      "description": "Plan and record a single hypothesis test.",
+      "methods": [
+        "03",
+        "38",
+        "45"
+      ],
+      "fields": [
+        "Date / period",
+        "Team",
+        "Persona",
+        "Hypothesis",
+        "Testing method",
+        "Planning / preparation",
+        "Results / learnings",
+        "Future testing recommendations"
+      ],
+      "source": "Worksheets/Hypothesis Testing Canvas.pdf",
+      "preview": "worksheets/previews/hypothesis-testing-canvas.png",
+      "file": "worksheets/hypothesis-testing-canvas.md"
+    },
+    {
+      "slug": "interview-plan",
+      "title": "Interview Plan",
+      "description": "Outline your learning goals and plan the interviews.",
+      "methods": [
+        "06"
+      ],
+      "fields": [
+        "Research goals",
+        "Budget",
+        "Participant recruiting"
+      ],
+      "source": "Worksheets/Interview Plan.pdf",
+      "preview": "worksheets/previews/interview-plan.png",
+      "file": "worksheets/interview-plan.md"
+    },
+    {
+      "slug": "interview-script-planner",
+      "title": "Interview Script Planner",
+      "description": "Write down your questions with their answer types, then present to colleagues to test the content and order. Use one sheet per question.",
+      "methods": [
+        "06"
+      ],
+      "fields": [
+        "Question",
+        "Open answer",
+        "Single-choice (1 answer)",
+        "Multiple-choice (___ answers)"
+      ],
+      "source": "Worksheets/Interview Script Planner.pdf",
+      "preview": "worksheets/previews/interview-script-planner.png",
+      "file": "worksheets/interview-script-planner.md"
+    },
+    {
+      "slug": "jakob-nielsens-10-usability-heuristics",
+      "title": "Jakob Nielsen’s 10 Usability Heuristics",
+      "description": "A reference sheet of the ten heuristics used in an Expert Usability Review.",
+      "methods": [
+        "36"
+      ],
+      "fields": [],
+      "source": "Worksheets/10 Usability Principles.pdf",
+      "preview": "worksheets/previews/jakob-nielsens-10-usability-heuristics.png",
+      "file": "worksheets/jakob-nielsens-10-usability-heuristics.md"
+    },
+    {
+      "slug": "jtbd-canvas",
+      "title": "JTBD Canvas",
+      "description": "Frame a Job-to-be-Done and the forces around it.",
+      "methods": [
+        "02",
+        "24"
+      ],
+      "fields": [
+        "Context",
+        "Functional goal",
+        "Social goal",
+        "Emotional goal",
+        "Motivators",
+        "Inertia & resistance factors"
+      ],
+      "source": "Worksheets/JTBD Canvas.pdf",
+      "preview": "worksheets/previews/jtbd-canvas.png",
+      "file": "worksheets/jtbd-canvas.md"
+    },
+    {
+      "slug": "kpi-tracker",
+      "title": "KPI Tracker",
+      "description": "Track one KPI across sprints to show the impact of product changes.",
+      "methods": [
+        "25"
+      ],
+      "fields": [
+        "KPI",
+        "As measured by"
+      ],
+      "source": "Worksheets/KPI Tracker.pdf",
+      "preview": "worksheets/previews/kpi-tracker.png",
+      "file": "worksheets/kpi-tracker.md"
+    },
+    {
+      "slug": "mobile-diary-day-report",
+      "title": "Mobile Diary Day Report",
+      "description": "A template participants fill in for each day of the diary study.",
+      "methods": [
+        "08"
+      ],
+      "fields": [
+        "Participant",
+        "Date"
+      ],
+      "source": "Worksheets/Mobile Diary Day Report.pdf",
+      "preview": "worksheets/previews/mobile-diary-day-report.png",
+      "file": "worksheets/mobile-diary-day-report.md"
+    },
+    {
+      "slug": "mobile-diary-planning-canvas",
+      "title": "Mobile Diary Planning Canvas",
+      "description": "Plan a diary study over up to three months.",
+      "methods": [
+        "08"
+      ],
+      "fields": [
+        "Goal",
+        "Persona(s)",
+        "Participant recruiting",
+        "Tools / methodology"
+      ],
+      "source": "Worksheets/Mobile Diary Planning Canvas.pdf",
+      "preview": "worksheets/previews/mobile-diary-planning-canvas.png",
+      "file": "worksheets/mobile-diary-planning-canvas.md"
+    },
+    {
+      "slug": "mobile-diary-questionnaire",
+      "title": "Mobile Diary Questionnaire",
+      "description": "Create a script using a separate sheet per question. Then prototype the questionnaire using tools like Google Forms or Typeform.",
+      "methods": [
+        "08"
+      ],
+      "fields": [
+        "Question",
+        "Platform",
+        "Allowed attachments",
+        "Open answer",
+        "Single-choice (1 answer)",
+        "Multiple-choice (___ answers)"
+      ],
+      "source": "Worksheets/Mobile Diary Questionnaire.pdf",
+      "preview": "worksheets/previews/mobile-diary-questionnaire.png",
+      "file": "worksheets/mobile-diary-questionnaire.md"
+    },
+    {
+      "slug": "nps-questionnaire",
+      "title": "NPS Questionnaire",
+      "description": "The standard Net Promoter Score question.",
+      "methods": [
+        "43"
+      ],
+      "fields": [],
+      "source": "Worksheets/NPS Questionnaire.pdf",
+      "preview": "worksheets/previews/nps-questionnaire.png",
+      "file": "worksheets/nps-questionnaire.md"
+    },
+    {
+      "slug": "nps-worksheet",
+      "title": "NPS Worksheet",
+      "description": "Calculate your Net Promoter Score in four steps.",
+      "methods": [
+        "43"
+      ],
+      "fields": [],
+      "source": "Worksheets/NPS Worksheet.pdf",
+      "preview": "worksheets/previews/nps-worksheet.png",
+      "file": "worksheets/nps-worksheet.md"
+    },
+    {
+      "slug": "persona",
+      "title": "Persona",
+      "description": "A one-page persona.",
+      "methods": [
+        "15",
+        "22",
+        "33"
+      ],
+      "fields": [
+        "Realistic picture",
+        "Name",
+        "Title",
+        "Quote",
+        "Relevant personal story",
+        "Relevant demographic information",
+        "Relevant goals and motivations",
+        "Relevant behaviors and beliefs"
+      ],
+      "source": "Worksheets/Persona Template.pdf",
+      "preview": "worksheets/previews/persona.png",
+      "file": "worksheets/persona.md"
+    },
+    {
+      "slug": "poems-worksheet",
+      "title": "POEMS Worksheet",
+      "description": "Structure field observations into People, Objects, Environments, Messages and Services.",
+      "methods": [
+        "20"
+      ],
+      "fields": [
+        "Context",
+        "Observer",
+        "Date",
+        "People",
+        "Objects",
+        "Environments",
+        "Messages",
+        "Services",
+        "Other notes"
+      ],
+      "source": "Worksheets/POEMS Worksheet.pdf",
+      "preview": "worksheets/previews/poems-worksheet.png",
+      "file": "worksheets/poems-worksheet.md"
+    },
+    {
+      "slug": "stakeholder-map",
+      "title": "Stakeholder Map",
+      "description": "Place stakeholders on a 2×2 of influence and involvement.",
+      "methods": [
+        "05",
+        "22"
+      ],
+      "fields": [],
+      "source": "Worksheets/Stakeholder Map.pdf",
+      "preview": "worksheets/previews/stakeholder-map.png",
+      "file": "worksheets/stakeholder-map.md"
+    },
+    {
+      "slug": "storyboarding-canvas",
+      "title": "Storyboarding Canvas",
+      "description": "Sketch an experience in six frames.",
+      "methods": [
+        "17",
+        "22",
+        "32"
+      ],
+      "fields": [
+        "Context",
+        "Persona"
+      ],
+      "source": "Worksheets/Storyboarding Canvas.pdf",
+      "preview": "worksheets/previews/storyboarding-canvas.png",
+      "file": "worksheets/storyboarding-canvas.md"
+    },
+    {
+      "slug": "system-usability-scale-score-analyzer",
+      "title": "System Usability Scale Score Analyzer",
+      "description": "Score a completed SUS questionnaire.",
+      "methods": [
+        "50"
+      ],
+      "fields": [],
+      "source": "Worksheets/System Usability Scale Score Analyzer.pdf",
+      "preview": "worksheets/previews/system-usability-scale-score-analyzer.png",
+      "file": "worksheets/system-usability-scale-score-analyzer.md"
+    },
+    {
+      "slug": "system-usability-scale-test-template",
+      "title": "System Usability Scale Test Template",
+      "description": "The ten-statement SUS questionnaire for participants.",
+      "methods": [
+        "50"
+      ],
+      "fields": [],
+      "source": "Worksheets/System Usability Scale Test Template.pdf",
+      "preview": "worksheets/previews/system-usability-scale-test-template.png",
+      "file": "worksheets/system-usability-scale-test-template.md"
+    },
+    {
+      "slug": "usability-report",
+      "title": "Usability Report",
+      "description": "One sheet per screen or flow tested.",
+      "methods": [
+        "35",
+        "36"
+      ],
+      "fields": [
+        "Key message",
+        "Screenshot"
+      ],
+      "source": "Worksheets/Usability Report Template.pdf",
+      "preview": "worksheets/previews/usability-report.png",
+      "file": "worksheets/usability-report.md"
+    },
+    {
+      "slug": "usability-scorecard",
+      "title": "Usability Scorecard",
+      "description": "Rate the product against each of Nielsen’s heuristics.",
+      "methods": [
+        "36"
+      ],
+      "fields": [],
+      "source": "Worksheets/Usability Scorecard.pdf",
+      "preview": "worksheets/previews/usability-scorecard.png",
+      "file": "worksheets/usability-scorecard.md"
+    },
+    {
+      "slug": "usability-test-plan",
+      "title": "Usability Test Plan",
+      "description": "Plan the flow and logistics of a usability test session.",
+      "methods": [
+        "35"
+      ],
+      "fields": [
+        "Date",
+        "Location",
+        "Moderator",
+        "Testing goals",
+        "Welcome message (____ minutes)",
+        "Screening questions (____ minutes)",
+        "Test scenarios (____ minutes)",
+        "Post-test questions (____ minutes)"
+      ],
+      "source": "Worksheets/Usability Test Plan.pdf",
+      "preview": "worksheets/previews/usability-test-plan.png",
+      "file": "worksheets/usability-test-plan.md"
+    },
+    {
+      "slug": "user-story-worksheet",
+      "title": "User Story Worksheet",
+      "description": "Write a user story in the standard format.",
+      "methods": [
+        "46"
+      ],
+      "fields": [],
+      "source": "Worksheets/User Story Worksheet.pdf",
+      "preview": "worksheets/previews/user-story-worksheet.png",
+      "file": "worksheets/user-story-worksheet.md"
+    },
+    {
+      "slug": "ux-kanban-board",
+      "title": "UX Kanban Board",
+      "description": "Track the assumptions and hypotheses your team is working through.",
+      "methods": [
+        "03",
+        "04"
+      ],
+      "fields": [],
+      "source": "Worksheets/UX Kanban Board.pdf",
+      "preview": "worksheets/previews/ux-kanban-board.png",
+      "file": "worksheets/ux-kanban-board.md"
+    },
+    {
+      "slug": "value-proposition-canvas",
+      "title": "Value Proposition Canvas",
+      "description": "Draft value proposition candidates.",
+      "methods": [
+        "02",
+        "39"
+      ],
+      "fields": [
+        "Value proposition candidates"
+      ],
+      "source": "Worksheets/Value Proposition Canvas.pdf",
+      "preview": "worksheets/previews/value-proposition-canvas.png",
+      "file": "worksheets/value-proposition-canvas.md"
+    }
+  ]
+}

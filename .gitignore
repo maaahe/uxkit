@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+__pycache__/
+site/public/worksheets/previews/
+site/public/skills/
+case-study/

@@ -1,0 +1,420 @@
+---
+import Base from '../../layouts/Base.astro';
+import MethodCard from '../../components/MethodCard.astro';
+import Icon from '../../components/Icon.astro';
+import { methods, phases, PHASE_META, TIME_BUCKETS, TEAM_BUCKETS } from '../../lib/content';
+
+const all = methods();
+const ph = phases();
+const rt = (s: string) => (/quant/i.test(s) && /qual/i.test(s) ? 'mixed' : /quant/i.test(s) ? 'quant' : /qual/i.test(s) ? 'qual' : 'none');
+const count = (fn: (m: any) => boolean) => all.filter(fn).length;
+const RT: [string, string][] = [['qual', 'Qualitative'], ['quant', 'Quantitative'], ['mixed', 'Both'], ['none', 'Not research']];
+---
+<Base title="Methods" description="Filter all 50 UXKit methods by phase, time, team size, simplicity and effectiveness." active="methods">
+  <header class="page-head wrap">
+    <h1>Methods</h1>
+    <p class="lede">All {all.length} methods. Filter by phase, the time you have and who you can involve. Every method has a step-by-step guide.</p>
+  </header>
+
+  <div class="wrap lib">
+    <aside class="filters" id="filters-panel" aria-label="Filters">
+      <form id="filters" onsubmit="return false">
+        <label class="input-wrap">
+          <span class="sr">Search methods</span>
+          <Icon name="search" size={15} />
+          <input class="input" type="search" name="q" placeholder="Search methods" autocomplete="off" />
+        </label>
+
+        <fieldset>
+          <legend>Phase</legend>
+          {ph.map((p) => (
+            <label class="check" style={`--phase:${PHASE_META[p.id].color}`}>
+              <input type="checkbox" name="phase" value={p.id} />
+              <span class="tag">{p.name}</span>
+              <span class="c num">{count((m) => m.phase === p.id)}</span>
+            </label>
+          ))}
+        </fieldset>
+
+        <fieldset>
+          <legend>Time needed</legend>
+          {TIME_BUCKETS.map(([v, l]) => (
+            <label class="check"><input type="checkbox" name="time" value={v} /><span>{l}</span><span class="c num">{count((m) => m.timeBucket === v)}</span></label>
+          ))}
+        </fieldset>
+
+        <fieldset>
+          <legend>Who's involved</legend>
+          {TEAM_BUCKETS.map(([v, l]) => (
+            <label class="check"><input type="checkbox" name="team" value={v} /><span>{l}</span><span class="c num">{count((m) => m.teamBucket === v)}</span></label>
+          ))}
+        </fieldset>
+
+        <fieldset>
+          <legend>Research type</legend>
+          {RT.map(([v, l]) => (
+            <label class="check"><input type="checkbox" name="rt" value={v} /><span>{l}</span><span class="c num">{count((m) => rt(m.research_type) === v)}</span></label>
+          ))}
+        </fieldset>
+
+        {[['s', 'Simplicity'], ['e', 'Effectiveness']].map(([k, l]) => (
+          <fieldset>
+            <legend>{l}, at least</legend>
+            <div class="seg">
+              {[0, 2, 3, 4, 5].map((n) => (
+                <label><input type="radio" name={k} value={n} checked={n === 0} /><span>{n === 0 ? 'Any' : n}</span></label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+      </form>
+    </aside>
+
+    <section class="results" aria-labelledby="count">
+      <div class="bar">
+        <p id="count" aria-live="polite"><strong>{all.length}</strong> methods</p>
+        <div class="bar-r">
+          <button type="button" class="btn secondary sm" id="reset" hidden><Icon name="reset" size={13} />Clear</button>
+          <button type="button" class="btn secondary sm filters-toggle" aria-controls="filters-panel" aria-expanded="false"><Icon name="filter" size={14} />Filters</button>
+          <label class="sort">
+            <span class="sr">Sort by</span>
+            <select name="sort" form="filters" class="input">
+              <option value="n">Sort: number</option>
+              <option value="e">Sort: most effective</option>
+              <option value="s">Sort: simplest</option>
+              <option value="az">Sort: A to Z</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="mgrid" id="grid">
+        {all.map((m) => (
+          <div
+            class="item"
+            data-n={m.n}
+            data-title={m.title}
+            data-phase={m.phase}
+            data-time={m.timeBucket}
+            data-team={m.teamBucket}
+            data-rt={rt(m.research_type)}
+            data-s={m.simplicity}
+            data-e={m.effectiveness}
+            data-text={`${m.title} ${m.goal} ${m.hcd_stages.join(' ')} ${m.materials.join(' ')}`.toLowerCase()}
+          >
+            <MethodCard m={m} showPhase showMeta />
+          </div>
+        ))}
+      </div>
+      <div class="empty" id="empty" hidden>
+        <p><strong>No method matches all of those filters.</strong></p>
+        <p class="muted">Try removing one, or clear them all.</p>
+        <button type="button" class="btn secondary sm" id="reset2">Clear filters</button>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  const form = document.getElementById('filters') as HTMLFormElement;
+  const grid = document.getElementById('grid')!;
+  const items = Array.from(grid.querySelectorAll<HTMLElement>('.item'));
+  const countEl = document.getElementById('count')!;
+  const empty = document.getElementById('empty')!;
+  const resetBtn = document.getElementById('reset')!;
+  const sortSel = document.querySelector<HTMLSelectElement>('select[name="sort"]')!;
+  const multi = ['phase', 'time', 'team', 'rt'];
+
+  function state() {
+    const fd = new FormData(form);
+    return {
+      q: String(fd.get('q') || '').trim().toLowerCase(),
+      phase: fd.getAll('phase').map(String),
+      time: fd.getAll('time').map(String),
+      team: fd.getAll('team').map(String),
+      rt: fd.getAll('rt').map(String),
+      s: Number(fd.get('s') || 0),
+      e: Number(fd.get('e') || 0),
+      sort: sortSel.value,
+    };
+  }
+
+  function apply(push = true) {
+    const st = state();
+    let shown = 0;
+    for (const el of items) {
+      const d = el.dataset;
+      const ok =
+        (!st.q || d.text!.includes(st.q)) &&
+        (!st.phase.length || st.phase.includes(d.phase!)) &&
+        (!st.time.length || st.time.includes(d.time!)) &&
+        (!st.team.length || st.team.includes(d.team!)) &&
+        (!st.rt.length || st.rt.includes(d.rt!)) &&
+        Number(d.s) >= st.s &&
+        Number(d.e) >= st.e;
+      el.hidden = !ok;
+      if (ok) shown++;
+    }
+    const key = (el: HTMLElement) => {
+      const d = el.dataset;
+      if (st.sort === 'e') return [-Number(d.e), -Number(d.s), Number(d.n)];
+      if (st.sort === 's') return [-Number(d.s), -Number(d.e), Number(d.n)];
+      if (st.sort === 'az') return [d.title!];
+      return [Number(d.n)];
+    };
+    items
+      .slice()
+      .sort((a, b) => {
+        const ka = key(a),
+          kb = key(b);
+        for (let i = 0; i < ka.length; i++) {
+          if (ka[i] < kb[i]) return -1;
+          if (ka[i] > kb[i]) return 1;
+        }
+        return 0;
+      })
+      .forEach((el) => grid.appendChild(el));
+    countEl.innerHTML = shown === items.length ? `<strong>${shown}</strong> methods` : `<strong>${shown}</strong> of ${items.length} methods`;
+    empty.hidden = shown > 0;
+    const active = !!(st.q || multi.some((k) => (st as any)[k].length) || st.s || st.e);
+    resetBtn.hidden = !active;
+
+    if (push) {
+      const p = new URLSearchParams();
+      if (st.q) p.set('q', st.q);
+      for (const k of multi) if ((st as any)[k].length) p.set(k, (st as any)[k].join(','));
+      if (st.s) p.set('s', String(st.s));
+      if (st.e) p.set('e', String(st.e));
+      if (st.sort !== 'n') p.set('sort', st.sort);
+      const qs = p.toString();
+      history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+    }
+  }
+
+  function fromUrl() {
+    const p = new URLSearchParams(location.search);
+    (form.elements.namedItem('q') as HTMLInputElement).value = p.get('q') || '';
+    for (const k of multi) {
+      const vals = (p.get(k) || '').split(',').filter(Boolean);
+      form.querySelectorAll<HTMLInputElement>(`input[name="${k}"]`).forEach((i) => (i.checked = vals.includes(i.value)));
+    }
+    for (const k of ['s', 'e']) {
+      const v = p.get(k) || '0';
+      form.querySelectorAll<HTMLInputElement>(`input[name="${k}"]`).forEach((i) => (i.checked = i.value === v));
+    }
+    sortSel.value = p.get('sort') || 'n';
+  }
+
+  form.addEventListener('input', () => apply());
+  form.addEventListener('change', () => apply());
+  sortSel.addEventListener('change', () => apply());
+  const reset = () => {
+    history.replaceState(null, '', location.pathname);
+    fromUrl();
+    apply(false);
+  };
+  resetBtn.addEventListener('click', reset);
+  document.getElementById('reset2')!.addEventListener('click', reset);
+  const ft = document.querySelector<HTMLButtonElement>('.filters-toggle')!;
+  ft.addEventListener('click', () => {
+    const open = document.getElementById('filters-panel')!.classList.toggle('open');
+    ft.setAttribute('aria-expanded', String(open));
+  });
+
+  fromUrl();
+  apply(false);
+</script>
+
+<style>
+  .lib {
+    display: grid;
+    grid-template-columns: 232px 1fr;
+    gap: 40px;
+    margin-top: 28px;
+    align-items: start;
+  }
+  .filters {
+    position: sticky;
+    top: calc(var(--header) + 20px);
+    max-height: calc(100vh - var(--header) - 40px);
+    overflow: auto;
+    padding: 2px 6px 16px 2px;
+  }
+  fieldset {
+    border: 0;
+    padding: 0;
+    margin: 24px 0 0;
+    min-width: 0;
+  }
+  legend {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-3);
+    margin-bottom: 6px;
+    padding: 0;
+  }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 6px;
+    margin: 0 -6px;
+    border-radius: var(--r-sm);
+    font-size: 0.875rem;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: background var(--t) var(--ease);
+  }
+  .check:hover {
+    background: var(--surface-2);
+  }
+  .check input {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background var(--t) var(--ease), border-color var(--t) var(--ease);
+  }
+  .check input::after {
+    content: '';
+    width: 9px;
+    height: 5px;
+    border: solid #fff;
+    border-width: 0 0 1.75px 1.75px;
+    transform: rotate(-45deg) translate(1px, -1px) scale(0);
+    transition: transform 160ms var(--ease);
+  }
+  .check input:checked {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  .check input:checked::after {
+    transform: rotate(-45deg) translate(1px, -1px) scale(1);
+  }
+  .check input:checked ~ span:not(.c) {
+    color: var(--ink);
+  }
+  .check .tag {
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+  .check .c {
+    margin-left: auto;
+    font-size: 0.72rem;
+    color: var(--ink-3);
+  }
+  .seg {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 2px;
+    gap: 2px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+  }
+  .seg label {
+    position: relative;
+  }
+  .seg input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .seg span {
+    display: block;
+    text-align: center;
+    padding: 4px 0;
+    border-radius: 5px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    transition: background var(--t) var(--ease), color var(--t) var(--ease), box-shadow var(--t) var(--ease);
+  }
+  .seg input:checked + span {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--line);
+  }
+  .seg input:focus-visible + span {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+  .bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    gap: 12px;
+    min-height: 36px;
+  }
+  .bar p {
+    margin: 0;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    color: var(--ink-3);
+  }
+  .bar strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .bar-r {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .sort select {
+    height: 30px;
+    font-size: 0.8125rem;
+    width: auto;
+    padding-right: 28px;
+    cursor: pointer;
+  }
+  .filters-toggle {
+    display: none !important;
+  }
+  .item[hidden] {
+    display: none;
+  }
+  .empty {
+    text-align: center;
+    padding: 64px 0;
+  }
+  .empty p {
+    margin-bottom: 6px;
+  }
+  .empty .btn {
+    margin-top: 10px;
+  }
+  @media (max-width: 900px) {
+    .lib {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .filters {
+      display: none;
+      position: static;
+      max-height: none;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      padding: 16px;
+    }
+    .filters.open {
+      display: block;
+    }
+    .filters-toggle {
+      display: inline-flex !important;
+    }
+    .bar {
+      flex-wrap: wrap;
+    }
+  }
+</style>

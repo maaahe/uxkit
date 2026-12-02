@@ -1,0 +1,10 @@
+{
+  "name": "uxkit",
+  "version": "1.0.0",
+  "description": "50 human-centered product design methods as Claude skills: a 'which method?' router plus six phase skills (Foundations, Research, Ideate, Prototype, Design & Launch, Improve & Measure) with step-by-step guides and fillable worksheets.",
+  "author": { "name": "Martin Ahe", "url": "https://www.maaahe.com" },
+  "homepage": "https://maaahe.github.io/uxkit/",
+  "repository": "https://github.com/maaahe/uxkit",
+  "license": "CC-BY-4.0 AND MIT",
+  "keywords": ["ux", "design", "product-design", "user-research", "design-thinking", "usability", "skills"]
+}

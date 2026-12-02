@@ -1,0 +1,306 @@
+---
+import Base from '../layouts/Base.astro';
+import DecisionTree from '../components/DecisionTree.astro';
+import Icon from '../components/Icon.astro';
+import { phases, methods, worksheets, skills, PHASE_META, methodsInPhase, url, worksheetBySlug } from '../lib/content';
+
+const ph = phases();
+const nSkills = skills().length || 7;
+const featured = ['crazy-8s-canvas', 'empathy-map-canvas', 'persona', 'usability-test-plan', 'value-proposition-canvas', 'system-usability-scale-test-template']
+  .map((s) => worksheetBySlug(s))
+  .filter(Boolean);
+---
+<Base>
+  <section class="hero wrap">
+    <h1>Pick the right design method for where your product is</h1>
+    <p class="lede">
+      UXKit is {methods().length} human-centred design methods and {worksheets().length} worksheets, organised by one
+      decision tree. Tell it where your product is and it points you to what to try next.
+    </p>
+    <p class="facts">
+      <span><span class="num">{methods().length}</span> methods</span>
+      <span><span class="num">{worksheets().length}</span> worksheets</span>
+      <span><span class="num">{ph.length}</span> phases</span>
+      <a href={url('skills/')}><span class="num">{nSkills}</span> Claude skills</a>
+    </p>
+  </section>
+
+  <section class="wrap" id="start" aria-label="Find a method">
+    <DecisionTree />
+  </section>
+
+  <section class="section wrap" aria-labelledby="phases-h">
+    <div class="section-head">
+      <div>
+        <h2 id="phases-h">Six phases, in the order a product moves</h2>
+        <p>The tree puts every method in a phase. Each phase has its own page and its own Claude skill.</p>
+      </div>
+      <a class="btn secondary sm" href={url('poster/')}>Open the poster <Icon name="arrowRight" size={14} /></a>
+    </div>
+    <ol class="phases">
+      {ph.map((p) => {
+        const pm = PHASE_META[p.id];
+        return (
+          <li style={`--phase:${pm.color}`}>
+            <a href={url(`phases/${p.id}/`)}>
+              <span class="pn num">{p.n}</span>
+              <strong>{p.name}</strong>
+              <span class="pb">{pm.blurb}</span>
+              <span class="pc">{methodsInPhase(p.id).length} methods</span>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+
+  <section class="section wrap" aria-labelledby="ws-h">
+    <div class="split">
+      <div class="split-text">
+        <h2 id="ws-h">Worksheets you can fill in, print or download</h2>
+        <p class="muted">
+          Every canvas from the kit works in the browser, and what you write stays on your device. Print a clean
+          sheet for the workshop wall, or download your notes as Markdown.
+        </p>
+        <a class="btn" href={url('worksheets/')}>Browse worksheets</a>
+      </div>
+      <ul class="ws-teaser">
+        {featured.map((w) => (
+          <li>
+            <a href={url(`worksheets/${w!.slug}/`)}>
+              <span class="thumb">
+                {w!.preview && <img src={url(`worksheets/${w!.preview}`)} alt="" loading="lazy" width="320" height="226" />}
+              </span>
+              <span class="t">{w!.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="sk-h">
+    <a class="skills-band" href={url('skills/')}>
+      <div>
+        <h2 id="sk-h">Use the kit inside Claude</h2>
+        <p>
+          A router skill finds your place on the poster. A skill for each phase then walks you through the method,
+          worksheet included.
+        </p>
+      </div>
+      <span class="btn secondary">Install the skills <Icon name="arrowRight" size={14} /></span>
+    </a>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-top: 72px;
+    padding-bottom: 40px;
+  }
+  .hero h1 {
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    letter-spacing: -0.04em;
+    line-height: 1.04;
+    max-width: 17ch;
+    margin-bottom: 20px;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin: 24px 0 0;
+    font-size: 0.875rem;
+    color: var(--ink-3);
+  }
+  .facts .num {
+    color: var(--ink);
+    font-weight: 600;
+    margin-right: 2px;
+  }
+  .facts a {
+    text-decoration: none;
+  }
+  .facts a:hover {
+    color: var(--ink);
+  }
+  .phases {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .phases li + li {
+    border-left: 1px solid var(--line);
+  }
+  .phases a {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: 100%;
+    padding: 20px 18px 18px;
+    text-decoration: none;
+    transition: background var(--t) var(--ease);
+  }
+  .phases a::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: var(--phase);
+    transform-origin: left;
+    transform: scaleX(0.18);
+    transition: transform 380ms var(--ease);
+  }
+  .phases a:hover {
+    background: color-mix(in srgb, var(--phase) 10%, var(--surface));
+  }
+  .phases a:hover::before,
+  .phases a:focus-visible::before {
+    transform: scaleX(1);
+  }
+  .pn {
+    font-size: 0.75rem;
+    color: var(--ink-3);
+  }
+  .phases strong {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+  .pb {
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+  .pc {
+    margin-top: auto;
+    padding-top: 10px;
+    font-size: 0.75rem;
+    color: var(--ink-3);
+  }
+  @media (max-width: 1000px) {
+    .phases {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .phases li:nth-child(4) {
+      border-left: 0;
+    }
+    .phases li:nth-child(n + 4) {
+      border-top: 1px solid var(--line);
+    }
+  }
+  @media (max-width: 560px) {
+    .phases {
+      grid-template-columns: 1fr;
+    }
+    .phases li + li {
+      border-left: 0;
+      border-top: 1px solid var(--line);
+    }
+    .phases a {
+      padding: 16px;
+    }
+  }
+  .split {
+    display: grid;
+    grid-template-columns: 0.9fr 1.3fr;
+    gap: 56px;
+    align-items: center;
+  }
+  .split-text h2 {
+    margin-bottom: 12px;
+  }
+  .split-text p {
+    max-width: 46ch;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 860px) {
+    .split {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+  }
+  .ws-teaser {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px 12px;
+  }
+  @media (max-width: 520px) {
+    .ws-teaser {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .ws-teaser a {
+    display: block;
+    text-decoration: none;
+  }
+  .thumb {
+    display: block;
+    aspect-ratio: 1.414;
+    border-radius: var(--r);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    overflow: hidden;
+    transition: border-color var(--t) var(--ease), box-shadow var(--t) var(--ease), transform 260ms var(--ease);
+  }
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .ws-teaser a:hover .thumb {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+  }
+  .t {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 550;
+    margin-top: 8px;
+    color: var(--ink-2);
+  }
+  .skills-band {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding: 28px 32px;
+    border-radius: var(--r-lg);
+    background: var(--mint-soft);
+    border: 1px solid color-mix(in srgb, var(--mint-ink) 18%, transparent);
+    text-decoration: none;
+    transition: border-color var(--t) var(--ease);
+  }
+  .skills-band:hover {
+    border-color: color-mix(in srgb, var(--mint-ink) 40%, transparent);
+  }
+  .skills-band h2 {
+    margin-bottom: 6px;
+  }
+  .skills-band p {
+    margin: 0;
+    color: var(--ink-2);
+    max-width: 60ch;
+  }
+  @media (max-width: 560px) {
+    .skills-band {
+      padding: 22px 20px;
+    }
+  }
+</style>

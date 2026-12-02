@@ -1,0 +1,14 @@
+{
+  "name": "uxkit",
+  "owner": { "name": "Martin Ahe", "url": "https://www.maaahe.com" },
+  "metadata": { "description": "UXKit: human-centered product design methods for Claude." },
+  "plugins": [
+    {
+      "name": "uxkit",
+      "source": "./",
+      "description": "A 'which method?' router plus six phase skills covering 50 UX and product design methods, with guides and fillable worksheets.",
+      "version": "1.0.0",
+      "category": "design"
+    }
+  ]
+}

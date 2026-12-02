@@ -1,0 +1,606 @@
+---
+import Base from '../../layouts/Base.astro';
+import { worksheets, methodById, PHASE_META, url, pad } from '../../lib/content';
+import { renderWorksheet } from '../../lib/worksheet';
+import Icon from '../../components/Icon.astro';
+
+export function getStaticPaths() {
+  return worksheets().map((w) => ({ params: { slug: w.slug } }));
+}
+const w = worksheets().find((x) => x.slug === Astro.params.slug)!;
+const r = renderWorksheet(w.body, w.slug);
+const ms = w.methods.map(methodById).filter(Boolean);
+const pm = PHASE_META[ms[0]?.phase || 'foundations'];
+const isReference = r.fieldCount === 0;
+---
+
+<Base title={w.title} description={w.description} active="worksheets" bodyClass="ws-page">
+  <header class="wshead no-print" style={`--phase:${pm.color}`}>
+    <div class="wrap ws-narrow">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href={url('worksheets/')}>Worksheets</a><span class="sep">/</span><span>{w.title}</span></nav>
+      <h1>{w.title}</h1>
+      <p class="lede">{w.description}</p>
+      {ms.length > 0 && (
+        <p class="used">Used with {ms.map((m, i) => (
+          <>{i > 0 && ', '}<a href={url(`methods/${m.slug}/`)}>{m.title}</a></>
+        ))}</p>
+      )}
+    </div>
+  </header>
+
+  <div class="wrap ws-narrow">
+    <div class="toolbar no-print" role="toolbar" aria-label="Worksheet actions">
+      {!isReference && <span class="saved" id="saved" aria-live="polite">Saved in this browser</span>}
+      <div class="actions">
+        {w.preview && <button type="button" class="btn quiet sm" id="orig" aria-expanded="false" aria-controls="orig-panel"><Icon name="image" size={14} />Original</button>}
+        {!isReference && <button type="button" class="btn quiet sm" id="clear"><Icon name="trash" size={14} />Clear</button>}
+        {!isReference && <button type="button" class="btn secondary sm" id="download"><Icon name="download" size={14} />Markdown</button>}
+        <button type="button" class="btn sm" id="print"><Icon name="printer" size={14} />Print or PDF</button>
+      </div>
+    </div>
+
+    {w.preview && (
+      <figure class="orig no-print" id="orig-panel" hidden>
+        <img src={url(`worksheets/${w.preview}`)} alt={`${w.title} in its original 2019 layout`} loading="lazy" />
+        <figcaption>
+          The original UXKit v4 layout. <a href={url(`worksheets/${w.preview}`)} download>Download the image</a>
+        </figcaption>
+      </figure>
+    )}
+
+    <form class="sheet" id="ws" data-slug={w.slug} data-title={w.title} onsubmit="return false" autocomplete="off">
+      <div class="print-head">
+        <span>UXKit worksheet</span>
+        <h2>{w.title}</h2>
+      </div>
+      <div class="ws-body" set:html={r.html} />
+      {r.attribution.length > 0 && <div class="attrib">{r.attribution.map((a) => <p set:html={a} />)}</div>}
+      <p class="print-foot">UXKit · {w.slug}</p>
+    </form>
+  </div>
+</Base>
+
+<script>
+  const form = document.getElementById('ws') as HTMLFormElement;
+  const slug = form.dataset.slug!;
+  const KEY = `uxkit:ws:${slug}`;
+  const savedEl = document.getElementById('saved');
+
+  const controls = () => Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea'));
+
+  // --- repeatable table rows ---
+  function addRow(wrapper: Element) {
+    const tbody = wrapper.querySelector('tbody')!;
+    const last = tbody.lastElementChild as HTMLTableRowElement;
+    const clone = last.cloneNode(true) as HTMLTableRowElement;
+    const n = tbody.children.length + 1;
+    clone.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea').forEach((el) => {
+      el.id = `${el.id.replace(/-r\d+$/, '')}-r${n}`;
+      if (el instanceof HTMLInputElement && (el.type === 'radio' || el.type === 'checkbox')) {
+        el.checked = false;
+        el.name = `${el.name.replace(/-r\d+$/, '')}-r${n}`;
+      } else el.value = '';
+    });
+    tbody.appendChild(clone);
+    return clone;
+  }
+  form.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('[data-add-row]');
+    if (!b) return;
+    const row = addRow(b.closest('.ws-table')!);
+    (row.querySelector('textarea, input') as HTMLElement | null)?.focus();
+    save();
+  });
+
+  // --- persistence ---
+  function snapshot() {
+    const rows = Array.from(form.querySelectorAll('.ws-table[data-repeatable] tbody')).map((tb) => tb.children.length);
+    const values = controls().map((el) =>
+      el instanceof HTMLInputElement && (el.type === 'radio' || el.type === 'checkbox') ? (el.checked ? 1 : 0) : el.value,
+    );
+    return { v: 1, rows, values, at: Date.now() };
+  }
+  let t: number | undefined;
+  function save() {
+    clearTimeout(t);
+    t = window.setTimeout(() => {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(snapshot()));
+        if (savedEl) {
+          savedEl.textContent = 'Saved in this browser';
+          savedEl.classList.add('flash');
+          setTimeout(() => savedEl.classList.remove('flash'), 600);
+        }
+      } catch {
+        if (savedEl) savedEl.textContent = 'Not saved: this browser blocks storage';
+      }
+    }, 250);
+  }
+  function restore() {
+    let data: any;
+    try {
+      data = JSON.parse(localStorage.getItem(KEY) || 'null');
+    } catch {}
+    if (!data) return;
+    const tables = Array.from(form.querySelectorAll('.ws-table[data-repeatable]'));
+    tables.forEach((tw, i) => {
+      const want = data.rows?.[i] || 0;
+      while (tw.querySelector('tbody')!.children.length < want) addRow(tw);
+    });
+    controls().forEach((el, i) => {
+      const v = data.values?.[i];
+      if (v === undefined) return;
+      if (el instanceof HTMLInputElement && (el.type === 'radio' || el.type === 'checkbox')) el.checked = v === 1;
+      else el.value = String(v);
+    });
+    autosizeAll();
+  }
+
+  // --- textarea autosize ---
+  function autosize(el: HTMLTextAreaElement) {
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight + 2}px`;
+  }
+  const autosizeAll = () => form.querySelectorAll('textarea').forEach((el) => autosize(el as HTMLTextAreaElement));
+  form.addEventListener('input', (e) => {
+    if (e.target instanceof HTMLTextAreaElement) autosize(e.target);
+    save();
+  });
+  form.addEventListener('change', save);
+
+  // --- Markdown export ---
+  const val = (el: Element | null) => ((el as HTMLInputElement | null)?.value || '').trim();
+  function inlineMd(node: Node): string {
+    let s = '';
+    node.childNodes.forEach((c) => {
+      if (c.nodeType === 3) s += c.textContent;
+      else if (c instanceof HTMLInputElement) {
+        if (c.type === 'text') s += c.value.trim() ? `**${c.value.trim()}**` : c.placeholder && c.placeholder !== '…' ? `[${c.placeholder}]` : '______';
+      } else if (c instanceof HTMLElement && c.classList.contains('choice')) {
+        const i = c.querySelector('input')!;
+        const label = c.textContent!.replace('Option', '').trim();
+        s += `${i.checked ? '☒' : '☐'}${label ? ' ' + label : ''} `;
+      } else if (c instanceof HTMLElement && c.tagName === 'STRONG') s += `**${inlineMd(c)}**`;
+      else if (c instanceof HTMLElement && c.tagName === 'EM') s += `_${inlineMd(c)}_`;
+      else if (c instanceof HTMLAnchorElement) s += `[${c.textContent}](${c.href})`;
+      else s += inlineMd(c);
+    });
+    return s.replace(/\s+/g, ' ').trim();
+  }
+  const cellMd = (td: Element) => {
+    const kind = (td as HTMLElement).dataset.kind;
+    if (kind === 'cell') return val(td.querySelector('textarea')).replace(/\n+/g, '<br>');
+    if (kind === 'choice') return (td.querySelector('input') as HTMLInputElement).checked ? '☒' : '☐';
+    return inlineMd(td).replace(/\|/g, '\\|');
+  };
+  function toMarkdown() {
+    const out: string[] = [`# ${form.dataset.title}`, ''];
+    form.querySelectorAll('.ws-body > *').forEach((el) => {
+      const k = (el as HTMLElement).dataset.kind;
+      if (k === 'h') out.push(`${'#'.repeat(Number((el as HTMLElement).dataset.level) || 2)} ${el.textContent!.trim()}`, '');
+      else if (k === 'hint') {
+        /* hints are prompts, skip */
+      } else if (k === 'field') out.push(val(el.querySelector('textarea')) || '_(empty)_', '');
+      else if (k === 'inline' || k === 'static') out.push(inlineMd(el), '');
+      else if (k === 'list') {
+        const ordered = (el as HTMLElement).dataset.ordered === '1';
+        el.querySelectorAll('li').forEach((li, i) => out.push(`${ordered ? `${i + 1}.` : '-'} ${inlineMd(li)}`));
+        out.push('');
+      } else if (k === 'table') {
+        const head = Array.from(el.querySelectorAll('thead th')).map((th) => th.textContent!.trim() || ' ');
+        out.push(`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`);
+        el.querySelectorAll('tbody tr').forEach((tr) => out.push(`| ${Array.from(tr.children).map(cellMd).join(' | ')} |`));
+        out.push('');
+      }
+    });
+    out.push('---', `_Made with UXKit · ${location.href}_`, '');
+    return out.join('\n');
+  }
+
+  document.getElementById('download')?.addEventListener('click', () => {
+    const blob = new Blob([toMarkdown()], { type: 'text/markdown;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${slug}.md`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  document.getElementById('print')?.addEventListener('click', () => window.print());
+  document.getElementById('clear')?.addEventListener('click', () => {
+    if (!confirm('Clear everything you have written on this worksheet? This cannot be undone.')) return;
+    localStorage.removeItem(KEY);
+    location.reload();
+  });
+  const origBtn = document.getElementById('orig');
+  origBtn?.addEventListener('click', () => {
+    const p = document.getElementById('orig-panel')!;
+    p.hidden = !p.hidden;
+    origBtn.setAttribute('aria-expanded', String(!p.hidden));
+  });
+
+  restore();
+  autosizeAll();
+</script>
+
+<style>
+  .ws-narrow {
+    max-width: 960px;
+  }
+  .wshead {
+    padding: 32px 0 28px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--phase) 18%, var(--bg)) 0%, var(--bg) 100%);
+  }
+  .wshead h1 {
+    margin-bottom: 8px;
+  }
+  .wshead .lede {
+    margin-bottom: 8px;
+  }
+  .used {
+    font-size: 0.875rem;
+    color: var(--ink-3);
+    margin: 0;
+  }
+  .toolbar {
+    position: sticky;
+    top: var(--header);
+    z-index: 10;
+    display: flex;
+    gap: 8px 12px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 10px 0;
+    margin-bottom: 4px;
+  }
+  .actions {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+  .saved {
+    font-size: 0.8125rem;
+    color: var(--ink-3);
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .saved::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--mint-ink);
+    opacity: 0.7;
+    transition: transform 240ms var(--ease), opacity 240ms var(--ease);
+  }
+  .saved.flash::before {
+    transform: scale(1.5);
+    opacity: 1;
+  }
+  @media (max-width: 640px) {
+    .toolbar {
+      position: static;
+    }
+    .actions {
+      margin-left: 0;
+    }
+  }
+  .orig {
+    margin: 4px 0 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 16px;
+  }
+  .orig img {
+    margin: 0 auto;
+    max-height: 70vh;
+    width: auto;
+  }
+  .orig figcaption {
+    font-size: 0.8125rem;
+    color: var(--ink-3);
+    text-align: center;
+    margin-top: 10px;
+  }
+  .sheet {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: clamp(20px, 4vw, 44px);
+    box-shadow: var(--shadow);
+  }
+  .print-head,
+  .print-foot {
+    display: none;
+  }
+  .attrib {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-size: 0.8rem;
+    color: var(--ink-3);
+    word-break: break-word;
+  }
+  .attrib :global(p) {
+    margin: 0;
+  }
+
+  /* ---- generated form ---- */
+  .ws-body :global(.ws-h) {
+    margin: 32px 0 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .ws-body :global(h3.ws-h) {
+    font-size: 0.875rem;
+    color: var(--ink-2);
+  }
+  .ws-body :global(> :first-child) {
+    margin-top: 0;
+  }
+  .ws-body :global(.ws-hint) {
+    font-size: 0.84rem;
+    color: var(--ink-3);
+    margin: -2px 0 8px;
+  }
+  .ws-body :global(textarea) {
+    width: 100%;
+    font: inherit;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--ink);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r);
+    padding: 10px 12px;
+    background: var(--surface);
+    resize: vertical;
+    min-height: 3.4em;
+    transition: border-color var(--t) var(--ease), box-shadow var(--t) var(--ease);
+  }
+  .ws-body :global(textarea::placeholder),
+  .ws-body :global(.blank::placeholder) {
+    color: #8a8a84;
+  }
+  .ws-body :global(textarea:hover) {
+    border-color: var(--ink-3);
+  }
+  .ws-body :global(textarea:focus) {
+    outline: none;
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(17, 17, 16, 0.08);
+  }
+  .ws-body :global(.ws-field.big textarea) {
+    min-height: 200px;
+  }
+  .ws-body :global(.ws-static),
+  .ws-body :global(.ws-inline) {
+    font-size: 1rem;
+    line-height: 2.2;
+  }
+  .ws-body :global(.blank) {
+    font: inherit;
+    border: 0;
+    border-bottom: 1px solid var(--ink-3);
+    background: var(--surface-2);
+    padding: 1px 6px;
+    width: calc(var(--chars, 10) * 1ch);
+    min-width: 6ch;
+    max-width: 100%;
+    border-radius: 4px 4px 0 0;
+    transition: background var(--t) var(--ease), border-color var(--t) var(--ease);
+  }
+  .ws-body :global(.blank.short) {
+    width: 9ch;
+  }
+  .ws-body :global(.blank:focus) {
+    outline: none;
+    background: var(--mint-soft);
+    border-bottom-color: var(--ink);
+  }
+  .ws-body :global(.ws-list) {
+    font-size: 1rem;
+    line-height: 1.6;
+    padding-left: 1.4em;
+  }
+  .ws-body :global(.ws-list li) {
+    margin: 0.5em 0;
+  }
+  .ws-body :global(.ws-table) {
+    margin: 12px 0 20px;
+  }
+  .ws-body :global(.ws-table-scroll) {
+    overflow-x: auto;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r);
+  }
+  .ws-body :global(table) {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .ws-body :global(th) {
+    background: var(--surface-2);
+    text-align: left;
+    font-weight: 600;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--line-strong);
+    border-right: 1px solid var(--line);
+    vertical-align: bottom;
+    min-width: 70px;
+  }
+  .ws-body :global(td) {
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 8px 10px;
+    vertical-align: top;
+  }
+  .ws-body :global(tr:last-child td) {
+    border-bottom: 0;
+  }
+  .ws-body :global(td:last-child),
+  .ws-body :global(th:last-child) {
+    border-right: 0;
+  }
+  .ws-body :global(td.cell-edit) {
+    padding: 0;
+    min-width: 120px;
+  }
+  .ws-body :global(td.cell-edit textarea) {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    min-height: 3.4em;
+    resize: none;
+    display: block;
+  }
+  .ws-body :global(td.cell-edit textarea:focus) {
+    background: var(--mint-soft);
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+  .ws-body :global(td.cell-choice) {
+    text-align: center;
+    vertical-align: middle;
+  }
+  .ws-body :global(.choice) {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    margin-right: 10px;
+    line-height: 1.4;
+  }
+  .ws-body :global(.choice.solo) {
+    margin: 0;
+  }
+  .ws-body :global(.choice input) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .ws-body :global(.choice .mark) {
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    background: var(--surface);
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: background var(--t) var(--ease), border-color var(--t) var(--ease), box-shadow var(--t) var(--ease);
+  }
+  .ws-body :global(.choice:hover .mark) {
+    border-color: var(--ink-3);
+  }
+  .ws-body :global(.choice input[type='radio'] + .mark) {
+    border-radius: 50%;
+  }
+  .ws-body :global(.choice input:checked + .mark) {
+    background: var(--ink);
+    border-color: var(--ink);
+    box-shadow: inset 0 0 0 3px var(--surface);
+  }
+  .ws-body :global(.choice input:focus-visible + .mark) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .ws-body :global(.pole) {
+    font-weight: 550;
+  }
+  .ws-body :global(.add-row) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    height: 28px;
+    background: none;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--r-sm);
+    padding: 0 10px;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: border-color var(--t) var(--ease), color var(--t) var(--ease);
+  }
+  .ws-body :global(.add-row:hover) {
+    border-color: var(--ink-3);
+    color: var(--ink);
+  }
+
+  @media print {
+    .sheet {
+      border: 0;
+      box-shadow: none;
+      padding: 0;
+      border-radius: 0;
+    }
+    .ws-narrow {
+      max-width: none;
+      padding: 0;
+    }
+    .print-head {
+      display: block;
+      border-bottom: 1.5px solid #000;
+      margin-bottom: 14px;
+      padding-bottom: 6px;
+    }
+    .print-head span {
+      font-size: 8pt;
+      color: #555;
+    }
+    .print-head h2 {
+      margin: 2px 0 0;
+      font-size: 20pt;
+    }
+    .print-foot {
+      display: block;
+      margin-top: 16px;
+      font-size: 7pt;
+      color: #777;
+    }
+    .ws-body :global(textarea) {
+      border: 1px solid #999;
+      background: #fff;
+      resize: none;
+      min-height: 22mm;
+      overflow: hidden;
+      box-shadow: none;
+    }
+    .ws-body :global(.ws-field.big textarea) {
+      min-height: 60mm;
+    }
+    .ws-body :global(td.cell-edit textarea) {
+      border: 0;
+      min-height: 14mm;
+    }
+    .ws-body :global(.blank) {
+      background: none;
+    }
+    .ws-body :global(.ws-table-scroll) {
+      overflow: visible;
+      border-color: #000;
+    }
+    .ws-body :global(tr),
+    .ws-body :global(.ws-field) {
+      break-inside: avoid;
+    }
+    .ws-body :global(.ws-h) {
+      break-after: avoid;
+    }
+  }
+</style>

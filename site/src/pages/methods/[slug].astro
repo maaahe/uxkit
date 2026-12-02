@@ -1,0 +1,443 @@
+---
+import Base from '../../layouts/Base.astro';
+import Dots from '../../components/Dots.astro';
+import Icon from '../../components/Icon.astro';
+import MethodCard from '../../components/MethodCard.astro';
+import { methods, methodById, phaseById, groupByPath, PHASE_META, url, pad, worksheetBySlug, poster } from '../../lib/content';
+
+export function getStaticPaths() {
+  return methods().map((m) => ({ params: { slug: m.slug } }));
+}
+const m = methods().find((x) => x.slug === Astro.params.slug)!;
+const phase = phaseById(m.phase);
+const pm = PHASE_META[m.phase];
+const placements = [...m.poster_groups, ...m.also_in].map(groupByPath).filter(Boolean) as NonNullable<ReturnType<typeof groupByPath>>[];
+const unplaced = poster().unplaced.find((u) => u.method === m.id);
+const sheets = m.related_worksheets.map(worksheetBySlug).filter(Boolean);
+
+// Neighbours within the primary poster group, for "next on the poster".
+const primary = placements[0]?.group.methods || [];
+const pos = primary.indexOf(m.id);
+const prevM = pos > 0 ? methodById(primary[pos - 1]) : undefined;
+const nextM = pos >= 0 && pos < primary.length - 1 ? methodById(primary[pos + 1]) : undefined;
+
+const sec = (t: string) => m.sections.find((s) => s.title === t);
+const whenToUse = sec('When to use');
+const helps = sec('Helps to answer') || sec('Helps with');
+const steps = sec('Steps');
+const tips = sec('Tips') || sec('Tips & resources');
+const resources = sec('Resources & materials');
+const used = new Set(['When to use', 'Helps to answer', 'Helps with', 'Steps', 'Tips', 'Tips & resources', 'Resources & materials']);
+const extra = m.sections.filter((s) => !used.has(s.title));
+const related = placements[0]?.group.methods.filter((id) => id !== m.id).slice(0, 4).map(methodById) || [];
+const fmt = (v: string) => (v === 'n/a' || v === '-' || v === '0' ? 'Not applicable' : v);
+const stepsHtml = steps?.html.replace(/<h3>(\d+)\.\s*/g, '<h3><span class="sn num">$1</span>');
+---
+<Base title={m.title} description={m.goal} active="methods">
+  <header class="mhead" style={`--phase:${pm.color}`}>
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href={url('methods/')}>Methods</a><span class="sep">/</span>
+        <a href={url(`phases/${phase.id}/`)} class="tag">{phase.name}</a>
+      </nav>
+      <p class="mnum num" aria-hidden="true">{pad(m.id)}</p>
+      <h1><span class="sr">Method {pad(m.id)}: </span>{m.title}</h1>
+      <p class="lede">{m.goal}</p>
+    </div>
+  </header>
+
+  <div class="wrap mbody" style={`--phase:${pm.color}`}>
+    <article class="main">
+      {(whenToUse || helps) && (
+        <div class="twocol">
+          {whenToUse && (
+            <section class="box" aria-labelledby="when-h">
+              <h2 id="when-h">When to use</h2>
+              <div class="prose" set:html={whenToUse.html} />
+            </section>
+          )}
+          {helps && (
+            <section class="box" aria-labelledby="helps-h">
+              <h2 id="helps-h">{helps.title}</h2>
+              <div class="prose" set:html={helps.html} />
+            </section>
+          )}
+        </div>
+      )}
+
+      {steps && (
+        <section class="block" aria-labelledby="steps-h">
+          <h2 id="steps-h">Steps</h2>
+          <div class="prose step-list" set:html={stepsHtml} />
+        </section>
+      )}
+
+      {tips && (
+        <section class="block tips" aria-labelledby="tips-h">
+          <h2 id="tips-h">{tips.title}</h2>
+          <div class="prose" set:html={tips.html} />
+        </section>
+      )}
+
+      {extra.map((s) => (
+        <section class="block">
+          <h2 id={s.slug}>{s.title}</h2>
+          <div class="prose" set:html={s.html} />
+        </section>
+      ))}
+
+      {resources && (
+        <section class="block" aria-labelledby="res-h">
+          <h2 id="res-h">Resources and materials</h2>
+          <div class="prose" set:html={resources.html} />
+        </section>
+      )}
+
+      <p class="source">From the UXKit v4 method guide (2019). The wording is kept from the original.</p>
+    </article>
+
+    <aside class="side" aria-label="Method details">
+      <dl class="facts">
+        <div><dt>Simplicity</dt><dd><Dots value={m.simplicity} label="Simplicity" size="lg" /></dd></div>
+        <div><dt>Effectiveness</dt><dd><Dots value={m.effectiveness} label="Effectiveness" size="lg" /></dd></div>
+        <div><dt>Time</dt><dd>{fmt(m.time)}</dd></div>
+        <div><dt>Team or participants</dt><dd>{fmt(m.team_size)}</dd></div>
+        <div><dt>Research type</dt><dd>{fmt(m.research_type)}</dd></div>
+        <div><dt>HCD stage</dt><dd class="stages">{m.hcd_stages.map((s) => <span class="badge">{s}</span>)}</dd></div>
+      </dl>
+
+      {sheets.length > 0 && (
+        <div class="side-block">
+          <h2>Worksheets</h2>
+          <ul class="sheets">
+            {sheets.map((w) => (
+              <li>
+                <a href={url(`worksheets/${w!.slug}/`)}>
+                  {w!.preview && <img src={url(`worksheets/${w!.preview}`)} alt="" width="56" height="40" loading="lazy" />}
+                  <span><strong>{w!.title}</strong><small>Fill in, print or download</small></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div class="side-block">
+        <h2>On the poster</h2>
+        <ul class="placements">
+          {placements.map(({ phase: p, group: g }) => (
+            <li style={`--phase:${PHASE_META[p.id].color}`}>
+              <a href={url(`phases/${p.id}/#${g.id}`)}><span class="tag">{p.name}</span><span class="g">{g.name}</span></a>
+            </li>
+          ))}
+          {unplaced && <li class="note">{unplaced.note}</li>}
+        </ul>
+      </div>
+
+      {m.materials.length > 0 && (
+        <div class="side-block">
+          <h2>You'll need</h2>
+          <ul class="mat">{m.materials.map((x) => <li><Icon name="check" size={14} />{x}</li>)}</ul>
+        </div>
+      )}
+    </aside>
+  </div>
+
+  <div class="wrap">
+    {(prevM || nextM) && (
+      <nav class="pager" aria-label="Methods in this group">
+        {prevM ? <a href={url(`methods/${prevM.slug}/`)}><span class="muted"><Icon name="arrowLeft" size={13} /> Previous</span><strong>{prevM.title}</strong></a> : <span />}
+        {nextM ? <a class="r" href={url(`methods/${nextM.slug}/`)}><span class="muted">Next on the poster <Icon name="arrowRight" size={13} /></span><strong>{nextM.title}</strong></a> : <span />}
+      </nav>
+    )}
+    {related.length > 0 && (
+      <section class="section related" aria-labelledby="rel-h">
+        <h2 id="rel-h">More in {placements[0].group.name}</h2>
+        <div class="mgrid">{related.map((r) => <MethodCard m={r} />)}</div>
+      </section>
+    )}
+  </div>
+</Base>
+
+<style>
+  .mhead {
+    padding: 32px 0 40px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--phase) 20%, var(--bg)) 0%, var(--bg) 100%);
+  }
+  .mnum {
+    font-size: 0.875rem;
+    color: var(--ink-3);
+    margin: 0 0 6px;
+  }
+  .mhead h1 {
+    font-size: clamp(2.25rem, 4.5vw, 3.25rem);
+    letter-spacing: -0.04em;
+    margin-bottom: 12px;
+  }
+  .mhead .lede {
+    margin: 0;
+  }
+  .mbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 64px;
+    margin-top: 40px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .mbody {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    .side {
+      order: -1;
+    }
+  }
+  .twocol {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 700px) {
+    .twocol {
+      grid-template-columns: 1fr;
+    }
+  }
+  .box {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 18px 20px 6px;
+  }
+  .box h2 {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .box :global(ul) {
+    margin: 0 0 12px;
+    font-size: 0.9375rem;
+    color: var(--ink-2);
+  }
+  .block {
+    margin-top: 56px;
+  }
+  .block > h2 {
+    margin-bottom: 12px;
+  }
+  .step-list {
+    max-width: none;
+  }
+  .step-list :global(h3) {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    font-size: 1.0625rem;
+    margin: 0 0 6px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+  .step-list :global(h3:not(:first-child)) {
+    margin-top: 20px;
+  }
+  .step-list :global(.sn) {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--phase) 45%, var(--surface));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--phase) 80%, var(--ink-3));
+    display: inline-grid;
+    place-items: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .step-list :global(p),
+  .step-list :global(ul) {
+    max-width: 66ch;
+    color: var(--ink-2);
+    margin-left: 40px;
+  }
+  @media (max-width: 560px) {
+    .step-list :global(p),
+    .step-list :global(ul) {
+      margin-left: 0;
+    }
+  }
+  .tips {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 22px 24px 10px;
+  }
+  .tips h2 {
+    font-size: 1.125rem;
+  }
+  .tips :global(ul) {
+    margin: 0 0 12px;
+    color: var(--ink-2);
+  }
+  .source {
+    margin-top: 56px;
+    font-size: 0.8125rem;
+    color: var(--ink-3);
+  }
+  .side {
+    position: sticky;
+    top: calc(var(--header) + 24px);
+    display: grid;
+    gap: 28px;
+  }
+  @media (max-width: 960px) {
+    .side {
+      position: static;
+    }
+  }
+  .facts {
+    margin: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 4px 16px;
+  }
+  .facts div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    font-size: 0.875rem;
+  }
+  .facts div + div {
+    border-top: 1px solid var(--line);
+  }
+  .facts dt {
+    color: var(--ink-3);
+  }
+  .facts dd {
+    margin: 0;
+    font-weight: 550;
+    text-align: right;
+  }
+  .stages {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .side-block h2 {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink-3);
+    letter-spacing: 0;
+    margin: 0 0 10px;
+  }
+  .sheets,
+  .placements,
+  .mat {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 6px;
+  }
+  .sheets a {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    padding: 8px;
+    text-decoration: none;
+    transition: border-color var(--t) var(--ease), box-shadow var(--t) var(--ease);
+  }
+  .sheets a:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-sm);
+  }
+  .sheets img {
+    width: 56px;
+    height: 40px;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+  }
+  .sheets span {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+  .sheets strong {
+    font-weight: 550;
+  }
+  .sheets small {
+    color: var(--ink-3);
+    font-size: 0.75rem;
+  }
+  .placements a {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-decoration: none;
+    font-size: 0.875rem;
+    padding: 8px 10px;
+    border-radius: var(--r);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    transition: border-color var(--t) var(--ease);
+  }
+  .placements a:hover {
+    border-color: var(--line-strong);
+  }
+  .placements .g {
+    font-weight: 550;
+  }
+  .note {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--ink-3);
+  }
+  .mat li {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 0.875rem;
+    color: var(--ink-2);
+  }
+  .mat :global(.icon) {
+    margin-top: 3px;
+    color: var(--mint-ink);
+  }
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 72px;
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+  }
+  .pager a {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-decoration: none;
+    font-size: 1.0625rem;
+  }
+  .pager .r {
+    text-align: right;
+    align-items: flex-end;
+  }
+  .pager .muted {
+    font-size: 0.8125rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .related h2 {
+    margin-bottom: 16px;
+  }
+</style>

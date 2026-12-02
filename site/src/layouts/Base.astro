@@ -1,0 +1,71 @@
+---
+import '../styles/global.css';
+import { url } from '../lib/content';
+import Icon from '../components/Icon.astro';
+interface Props { title?: string; description?: string; active?: string; bodyClass?: string }
+const { title, description = 'UXKit: 50 human-centered design methods and 37 worksheets, organised by the Methods Poster decision tree. Free to use, print and install as Claude skills.', active = '', bodyClass = '' } = Astro.props;
+const fullTitle = title ? `${title} · UXKit` : 'UXKit · Human-centered product design methods';
+const nav = [
+  ['poster', 'Poster', 'poster/'],
+  ['methods', 'Methods', 'methods/'],
+  ['worksheets', 'Worksheets', 'worksheets/'],
+  ['skills', 'Claude skills', 'skills/'],
+];
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={new URL(url('og.svg'), Astro.site)} />
+    <meta name="theme-color" content="#fafaf8" />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href={url()}>
+          <span class="brand-mark" aria-hidden="true">UX</span>
+          UXKit <span class="ver">2026</span>
+        </a>
+        <button class="nav-toggle btn secondary sm" aria-expanded="false" aria-controls="site-nav"><Icon name="menu" size={15} />Menu</button>
+        <nav class="nav" id="site-nav" aria-label="Main">
+          {nav.map(([k, label, href]) => (
+            <a href={url(href)} aria-current={active === k ? 'page' : undefined}>{label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>UXKit 2026 by Martin Ahe. 50 methods, 37 worksheets, 6 phases.</p>
+        <nav aria-label="Footer">
+          <a href={url('poster/')}>Poster</a>
+          <a href={url('methods/')}>Methods</a>
+          <a href={url('worksheets/')}>Worksheets</a>
+          <a href={url('skills/')}>Claude skills</a>
+          <a href={url('history/')}>History</a>
+        </nav>
+      </div>
+    </footer>
+    <script>
+      const t = document.querySelector('.nav-toggle');
+      const n = document.getElementById('site-nav');
+      t?.addEventListener('click', () => {
+        const open = n!.classList.toggle('open');
+        t.setAttribute('aria-expanded', String(open));
+      });
+    </script>
+  </body>
+</html>

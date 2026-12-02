@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/content';
+---
+<Base title="Page not found">
+  <section class="wrap nf">
+    <h1>This branch isn’t on the poster</h1>
+    <p class="lede">The page you were looking for doesn’t exist. Start again from the top of the tree.</p>
+    <div class="row">
+      <a class="btn" href={url()}>Find a method</a>
+      <a class="btn secondary" href={url('methods/')}>Browse all methods</a>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf {
+    padding-top: 120px;
+    text-align: center;
+  }
+  .nf .lede {
+    margin: 0 auto 28px;
+  }
+  .row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+</style>

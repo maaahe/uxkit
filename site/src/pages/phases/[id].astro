@@ -1,0 +1,264 @@
+---
+import Base from '../../layouts/Base.astro';
+import MethodCard from '../../components/MethodCard.astro';
+import Icon from '../../components/Icon.astro';
+import { phases, methodById, PHASE_META, url, poster, worksheets, methodsInPhase } from '../../lib/content';
+
+export function getStaticPaths() {
+  return phases().map((p) => ({ params: { id: p.id } }));
+}
+const { id } = Astro.params;
+const all = phases();
+const idx = all.findIndex((p) => p.id === id);
+const phase = all[idx];
+const prev = all[idx - 1];
+const next = all[idx + 1];
+const pm = PHASE_META[phase.id];
+const unplaced = poster().unplaced.filter((u) => u.suggested_phase === phase.id);
+const steps = phase.question.split('→').map((s) => s.trim()).filter(Boolean);
+const ids = new Set(methodsInPhase(phase.id).map((m) => m.id));
+const sheets = worksheets().filter((w) => w.methods.some((m) => ids.has(m)));
+---
+<Base title={`${phase.name} phase`} description={`${pm.blurb} The ${phase.name} methods in UXKit.`} active="poster">
+  <header class="phead" style={`--phase:${pm.color}`}>
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href={url('poster/')}>Poster</a><span class="sep">/</span><span>Phase {phase.n} of {all.length}</span>
+      </nav>
+      <h1><span class="swatch" aria-hidden="true"></span>{phase.name}</h1>
+      <p class="lede">{pm.blurb}</p>
+      <div class="how">
+        <span class="how-l">How you get here</span>
+        <ol>
+          {steps.map((s) => {
+            const ans = /^(Yes|No)\.\s*/.exec(s);
+            return ans ? <li><span class="answer">{ans[1]}</span>{s.replace(ans[0], '')}</li> : /^(Yes|No)\.?$/.test(s) ? <li><span class="answer">{s.replace('.', '')}</span></li> : <li>{s}</li>;
+          })}
+        </ol>
+      </div>
+      {phase.poster_text && <p class="ptext">{phase.poster_text}</p>}
+    </div>
+  </header>
+
+  <div class="wrap">
+    {phase.groups.length > 1 && (
+      <nav class="jump no-print" aria-label="Groups in this phase">
+        {phase.groups.map((g) => <a href={`#${g.id}`}>{g.name} <span class="num">{g.methods.length}</span></a>)}
+      </nav>
+    )}
+
+    {phase.groups.map((g) => (
+      <section class="group" id={g.id} aria-labelledby={`${g.id}-h`}>
+        <div class="ghead">
+          {g.question && <p class="gq">{g.question} {g.answer && <span class="answer">{g.answer}</span>}</p>}
+          {!g.question && g.answer && phase.groups.length > 1 && <p class="gq"><span class="answer">{g.answer}</span></p>}
+          <h2 id={`${g.id}-h`}>{g.name}</h2>
+          {g.poster_text && <p class="gtext">{g.poster_text}</p>}
+        </div>
+        <div class="mgrid">
+          {g.methods.map((mid) => <MethodCard m={methodById(mid)} showMeta />)}
+          {unplaced.filter((u) => u.suggested_group === g.id).map((u) => (
+            <div class="unplaced">
+              <MethodCard m={methodById(u.method)} showMeta />
+              <span class="badge">Not on the 2019 poster</span>
+            </div>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    {phase.outro && <p class="outro"><Icon name="flag" size={16} />{phase.outro}</p>}
+
+    {sheets.length > 0 && (
+      <section class="group" aria-labelledby="sheets-h">
+        <h2 id="sheets-h">Worksheets for this phase</h2>
+        <ul class="sheets">
+          {sheets.map((w) => <li><a href={url(`worksheets/${w.slug}/`)}><Icon name="file" size={15} />{w.title}</a></li>)}
+        </ul>
+      </section>
+    )}
+
+    <nav class="pager" aria-label="Phases">
+      {prev ? <a href={url(`phases/${prev.id}/`)}><span class="muted"><Icon name="arrowLeft" size={13} /> Phase {prev.n}</span><strong>{prev.name}</strong></a> : <span />}
+      {next ? <a class="r" href={url(`phases/${next.id}/`)}><span class="muted">Phase {next.n} <Icon name="arrowRight" size={13} /></span><strong>{next.name}</strong></a> : <span />}
+    </nav>
+  </div>
+</Base>
+
+<style>
+  .phead {
+    padding: 36px 0 40px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--phase) 22%, var(--bg)) 0%, var(--bg) 100%);
+  }
+  .phead h1 {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .swatch {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    background: var(--phase);
+    box-shadow: inset 0 0 0 1px rgba(17, 17, 16, 0.15);
+  }
+  .how {
+    margin-top: 24px;
+    display: flex;
+    gap: 8px 14px;
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+  .how-l {
+    font-size: 0.8125rem;
+    font-weight: 550;
+    color: var(--ink-3);
+  }
+  .how ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .how li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 4px 10px;
+    font-size: 0.84rem;
+    color: var(--ink-2);
+  }
+  .ptext {
+    margin: 20px 0 0;
+    max-width: 68ch;
+    color: var(--ink-2);
+  }
+  .jump {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding-top: 24px;
+  }
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: var(--r-sm);
+    padding: 0 10px;
+    font-size: 0.8125rem;
+    text-decoration: none;
+    font-weight: 500;
+    transition: border-color var(--t) var(--ease);
+  }
+  .jump a:hover {
+    border-color: var(--line-strong);
+  }
+  .jump .num {
+    color: var(--ink-3);
+    font-size: 0.72rem;
+  }
+  .group {
+    padding-top: 56px;
+  }
+  .ghead {
+    margin-bottom: 18px;
+    max-width: 68ch;
+  }
+  .ghead h2 {
+    margin-bottom: 6px;
+  }
+  .gq {
+    font-size: 0.875rem;
+    color: var(--ink-2);
+    margin-bottom: 8px;
+  }
+  .gq .answer {
+    margin-left: 4px;
+  }
+  .gtext {
+    margin: 0;
+    color: var(--ink-3);
+  }
+  .unplaced {
+    position: relative;
+  }
+  .unplaced .badge {
+    position: absolute;
+    top: 11px;
+    right: 12px;
+  }
+  .outro {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin: 40px 0 0;
+    background: var(--mint-soft);
+    border: 1px solid color-mix(in srgb, var(--mint-ink) 22%, transparent);
+    border-radius: var(--r-lg);
+    padding: 16px 20px;
+    font-weight: 550;
+  }
+  .outro :global(.icon) {
+    color: var(--mint-ink);
+  }
+  .sheets {
+    list-style: none;
+    padding: 0;
+    margin: 16px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sheets a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 7px 12px;
+    border-radius: var(--r);
+    text-decoration: none;
+    font-size: 0.875rem;
+    transition: border-color var(--t) var(--ease);
+  }
+  .sheets a:hover {
+    border-color: var(--line-strong);
+  }
+  .sheets :global(.icon) {
+    color: var(--ink-3);
+  }
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 72px;
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+  }
+  .pager a {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-decoration: none;
+    font-size: 1.0625rem;
+  }
+  .pager .r {
+    text-align: right;
+    align-items: flex-end;
+  }
+  .pager .muted {
+    font-size: 0.8125rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+</style>

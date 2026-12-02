@@ -1,0 +1,7 @@
+---
+interface Props { value: number; max?: number; label: string; size?: 'lg' }
+const { value, max = 5, label, size } = Astro.props;
+---
+<span class:list={['dots', size]} role="img" aria-label={`${label}: ${value} of ${max}`}>
+  {Array.from({ length: max }, (_, i) => <i class={i < value ? 'on' : ''} />)}
+</span>

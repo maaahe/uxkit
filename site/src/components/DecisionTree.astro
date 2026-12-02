@@ -1,0 +1,402 @@
+---
+// Interactive version of the Methods Poster decision tree. Driven entirely by poster.json → tree.
+import { poster, phases, methodById, PHASE_META, url, pad } from '../lib/content';
+import Icon from './Icon.astro';
+
+const p = poster();
+const groups: Record<string, any> = {};
+for (const ph of phases()) {
+  for (const g of ph.groups) {
+    groups[`${ph.id}/${g.id}`] = {
+      phase: ph.id,
+      phaseName: ph.name,
+      phaseN: ph.n,
+      name: g.name,
+      text: g.poster_text || ph.poster_text || '',
+      question: g.question || '',
+      color: PHASE_META[ph.id].color,
+      ink: PHASE_META[ph.id].ink,
+      href: url(`phases/${ph.id}/#${g.id}`),
+      methods: g.methods.map((id) => {
+        const m = methodById(id);
+        return { id: pad(m.id), slug: m.slug, title: m.title, goal: m.goal, s: m.simplicity, e: m.effectiveness, href: url(`methods/${m.slug}/`) };
+      }),
+    };
+  }
+}
+const launchText = phases().find((x) => x.id === 'design-launch')?.outro || 'Ready to launch!';
+const order = phases().flatMap((ph) => ph.groups.map((g) => `${ph.id}/${g.id}`));
+// A tree "go" can name a whole phase ("foundations"); point it at that phase's first group.
+for (const ph of phases()) groups[ph.id] ??= groups[`${ph.id}/${ph.groups[0].id}`];
+const data = { tree: p.tree, groups, launchText, order };
+---
+<div class="dt" data-dt>
+  <div class="dt-top" data-top hidden>
+    <ol class="dt-trail" aria-label="Your answers so far" data-trail></ol>
+    <button type="button" class="btn quiet sm dt-reset" data-reset><Icon name="reset" size={14} />Start over</button>
+  </div>
+  <div class="dt-stage" data-stage aria-live="polite"></div>
+  <noscript>
+    <p>The interactive decision tree needs JavaScript. Browse the <a href={url('poster/')}>full poster</a> instead.</p>
+  </noscript>
+</div>
+
+<script is:inline type="application/json" id="dt-data" set:html={JSON.stringify(data)}></script>
+
+<script>
+  type Node = { question?: string; yes?: Node; no?: Node; go?: string; then?: Node };
+  const root = document.querySelector<HTMLElement>('[data-dt]')!;
+  const data = JSON.parse(document.getElementById('dt-data')!.textContent!);
+  const stage = root.querySelector<HTMLElement>('[data-stage]')!;
+  const trail = root.querySelector<HTMLElement>('[data-trail]')!;
+  const reset = root.querySelector<HTMLButtonElement>('[data-reset]')!;
+  const top = root.querySelector<HTMLElement>('[data-top]')!;
+  const svg = (d: string, size = 14) =>
+    `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const I = {
+    arrow: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+    flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+  };
+
+  let path: { q: string; a: 'Yes' | 'No' }[] = [];
+  let node: Node = data.tree;
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const dots = (n: number, label: string) =>
+    `<span class="dots" role="img" aria-label="${label}: ${n} of 5">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
+
+  function card(m: any, g: any) {
+    return `<a class="mcard" href="${m.href}" style="--phase:${g.color}">
+      <span class="mcard-top"><span class="num">${m.id}</span></span>
+      <h3>${esc(m.title)}</h3><p>${esc(m.goal)}</p>
+      <span class="ratings"><span>Simplicity ${dots(m.s, 'Simplicity')}</span><span>Effectiveness ${dots(m.e, 'Effectiveness')}</span></span></a>`;
+  }
+
+  function resultBlock(go: string, i: number) {
+    if (go === 'launch') {
+      return `<div class="dt-launch">${svg(I.flag, 18)}<p>${esc(data.launchText)}</p></div>`;
+    }
+    const g = data.groups[go];
+    if (!g) return '';
+    return `<section class="dt-result" style="--phase:${g.color}" aria-labelledby="dt-r${i}">
+      <header>
+        <span class="tag">Phase ${g.phaseN} · ${esc(g.phaseName)}</span>
+        <h3 id="dt-r${i}" tabindex="-1">${esc(g.name)}</h3>
+        <p>${esc(g.text)}</p>
+      </header>
+      <div class="mgrid">${g.methods.map((m: any) => card(m, g)).join('')}</div>
+      <a class="dt-more" href="${g.href}">See the whole ${esc(g.phaseName)} phase ${svg(I.arrow)}</a>
+    </section>`;
+  }
+
+  function render(focus = false) {
+    trail.innerHTML = path
+      .map(
+        (s, i) =>
+          `<li><button type="button" data-step="${i}" aria-label="Change your answer to: ${esc(s.q)}"><span class="q">${esc(s.q)}</span><span class="answer">${s.a}</span></button></li>`,
+      )
+      .join('');
+    top.hidden = path.length === 0;
+
+    // Walk "go/then" chains so several result groups can stack (e.g. MVP → test → hand off).
+    let html = '';
+    let n: Node | undefined = node;
+    let i = 0;
+    while (n && n.go) {
+      html += resultBlock(n.go, i++);
+      n = n.then;
+    }
+    if (n && n.question) {
+      const first = path.length === 0;
+      html += `<div class="dt-q${first ? ' first' : ''}">
+        <h2 id="dt-q" tabindex="-1">${esc(n.question)}</h2>
+        ${first ? '<p class="dt-hint">Start here. Each answer follows a branch of the Methods Poster.</p>' : ''}
+        <div class="dt-answers" role="group" aria-labelledby="dt-q">
+          <button type="button" class="btn lg" data-answer="yes">Yes</button>
+          <button type="button" class="btn secondary lg" data-answer="no">No</button>
+        </div>
+      </div>`;
+      pending = n;
+    } else {
+      pending = undefined;
+      const last = lastGo();
+      const nxt = last ? continuation(last) : null;
+      continueTo = nxt;
+      if (nxt) {
+        html += `<div class="dt-next"><p>Finished this step?</p><button type="button" class="btn" data-continue>Next question ${svg(I.arrow)}</button></div>`;
+      }
+    }
+    stage.innerHTML = html;
+    if (focus) {
+      const target = stage.querySelector<HTMLElement>('.dt-result h3, #dt-q');
+      target?.focus({ preventScroll: true });
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      root.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    }
+  }
+
+  let pending: Node | undefined;
+  let continueTo: ('Yes' | 'No')[] | null = null;
+
+  // All answer paths through the tree, with the first group each path lands on.
+  type P = { answers: ('Yes' | 'No')[]; go: string };
+  const paths: P[] = [];
+  (function walk(n: Node | undefined, answers: ('Yes' | 'No')[]) {
+    if (!n) return;
+    if (n.go) {
+      paths.push({ answers, go: n.go });
+      // keep walking the chain so later groups (and their questions) are reachable
+      let c: Node | undefined = n;
+      while (c && c.go) {
+        if (c !== n) paths.push({ answers, go: c.go });
+        c = c.then;
+      }
+      if (c && c.question) {
+        walk(c.yes, [...answers, 'Yes']);
+        walk(c.no, [...answers, 'No']);
+      }
+      return;
+    }
+    walk(n.yes, [...answers, 'Yes']);
+    walk(n.no, [...answers, 'No']);
+  })(data.tree, []);
+
+  function lastGo() {
+    let n: Node | undefined = node;
+    let g: string | undefined;
+    while (n && n.go) {
+      g = n.go;
+      n = n.then;
+    }
+    return g;
+  }
+  // After finishing a group, jump to the question that leads into the next group on the poster.
+  function continuation(go: string): ('Yes' | 'No')[] | null {
+    const order: string[] = data.order;
+    const i = order.indexOf(go.includes('/') ? go : `${go}/${data.groups[go]?.href.split('#')[1]}`);
+    if (i < 0) return null;
+    const samePhase = go.split('/')[0];
+    for (let j = i + 1; j < order.length; j++) {
+      if (order[j].split('/')[0] === samePhase && samePhase === 'research') continue; // light/advanced are alternatives
+      const p = paths.filter((x) => x.go === order[j] && x.answers.length > 0).sort((a, b) => a.answers.length - b.answers.length)[0];
+      if (p && p.answers[0] === 'No') return p.answers.slice(0, -1);
+      if (p) return null; // the "on the market" side has no continuation
+    }
+    return null;
+  }
+
+  stage.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-answer]');
+    if (!b || !pending) return;
+    const yes = b.dataset.answer === 'yes';
+    path.push({ q: pending.question!, a: yes ? 'Yes' : 'No' });
+    node = (yes ? pending.yes : pending.no)!;
+    render(true);
+  });
+
+  trail.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-step]');
+    if (!b) return;
+    // Replay answers up to step i (exclusive) so the user can change that answer.
+    replay(path.slice(0, Number(b.dataset.step)).map((s) => s.a));
+  });
+
+  function replay(answers: ('Yes' | 'No')[]) {
+    path = [];
+    node = data.tree;
+    for (const a of answers) {
+      let n: Node | undefined = node;
+      while (n && n.go) n = n.then;
+      if (!n || !n.question) break;
+      path.push({ q: n.question, a });
+      node = (a === 'Yes' ? n.yes : n.no)!;
+    }
+    render(true);
+  }
+  stage.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('[data-continue]') && continueTo) replay(continueTo);
+  });
+
+  reset.addEventListener('click', () => {
+    path = [];
+    node = data.tree;
+    render(true);
+  });
+
+  render();
+</script>
+
+<style>
+  .dt {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: clamp(20px, 3.4vw, 40px);
+    box-shadow: var(--shadow);
+    scroll-margin-top: calc(var(--header) + 16px);
+  }
+  .dt-top {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding-bottom: 20px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  .dt-trail {
+    flex: 1;
+    min-width: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .dt-trail :global(li) {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .dt-trail :global(button) {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    max-width: min(340px, 100%);
+    height: 28px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    border-radius: var(--r-sm);
+    padding: 0 5px 0 10px;
+    font: inherit;
+    font-size: 0.8rem;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: border-color var(--t) var(--ease), background var(--t) var(--ease);
+  }
+  .dt-trail :global(button:hover) {
+    border-color: var(--line-strong);
+    background: var(--surface);
+  }
+  .dt-trail :global(.q) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dt-reset {
+    flex-shrink: 0;
+  }
+  @media (max-width: 600px) {
+    .dt-top {
+      flex-direction: column-reverse;
+    }
+  }
+  .dt-stage {
+    display: grid;
+    gap: 40px;
+  }
+  .dt-stage :global(.dt-q) {
+    padding-top: 20px;
+  }
+  .dt-stage :global(.dt-q.first) {
+    padding-top: 0;
+  }
+  .dt-stage :global(.dt-q h2) {
+    font-size: clamp(1.5rem, 2.6vw, 2.125rem);
+    letter-spacing: -0.03em;
+    max-width: 26ch;
+    margin-bottom: 10px;
+    outline: none;
+  }
+  .dt-stage :global(.dt-hint) {
+    color: var(--ink-3);
+    margin: 0;
+  }
+  .dt-stage :global(.dt-answers) {
+    display: flex;
+    gap: 8px;
+    margin-top: 24px;
+  }
+  .dt-stage :global(.dt-answers .btn) {
+    min-width: 104px;
+  }
+  .dt-stage :global(.dt-result) {
+    padding-top: 24px;
+    animation: dt-in 420ms var(--ease) both;
+  }
+  .dt-stage :global(.dt-result + .dt-result),
+  .dt-stage :global(.dt-result + .dt-q),
+  .dt-stage :global(.dt-result + .dt-launch),
+  .dt-stage :global(.dt-result + .dt-next) {
+    border-top: 1px solid var(--line);
+  }
+  .dt-stage :global(.dt-result + .dt-q),
+  .dt-stage :global(.dt-result + .dt-next) {
+    padding-top: 32px;
+  }
+  .dt-stage :global(.dt-result header) {
+    max-width: 68ch;
+    margin-bottom: 18px;
+  }
+  .dt-stage :global(.dt-result header h3) {
+    font-size: 1.375rem;
+    margin: 8px 0 6px;
+    outline: none;
+  }
+  .dt-stage :global(.dt-result header p) {
+    color: var(--ink-2);
+    margin: 0;
+  }
+  .dt-stage :global(.dt-more) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+    font-weight: 550;
+    font-size: 0.875rem;
+    text-decoration: none;
+    color: var(--ink-2);
+  }
+  .dt-stage :global(.dt-more:hover) {
+    color: var(--ink);
+  }
+  .dt-stage :global(.dt-more .icon) {
+    transition: transform var(--t) var(--ease);
+  }
+  .dt-stage :global(.dt-more:hover .icon) {
+    transform: translateX(3px);
+  }
+  .dt-stage :global(.dt-next) {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .dt-stage :global(.dt-next p) {
+    margin: 0;
+    font-weight: 550;
+  }
+  .dt-stage :global(.dt-launch) {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    background: var(--mint-soft);
+    border: 1px solid color-mix(in srgb, var(--mint-ink) 22%, transparent);
+    color: var(--mint-ink);
+    border-radius: var(--r-lg);
+    padding: 16px 20px;
+    font-weight: 600;
+    animation: dt-in 420ms var(--ease) both;
+  }
+  .dt-stage :global(.dt-launch p) {
+    margin: 0;
+    color: var(--ink);
+  }
+  @keyframes dt-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+      filter: blur(3px);
+    }
+  }
+</style>

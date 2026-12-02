@@ -1,0 +1,441 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { skills, phases, PHASE_META, url, methodsInPhase } from '../lib/content';
+
+const found = skills();
+const ph = phases();
+// If ../skills isn't there at build time, show the planned set so the page still reads correctly.
+const planned = [
+  { name: 'uxkit-method-router', description: 'Recommends which method to use right now, using the UXKit decision tree.', dir: '', files: [] },
+  ...ph.map((p) => ({ name: `uxkit-${p.id}`, description: `${p.name}: ${PHASE_META[p.id].blurb}`, dir: '', files: [] })),
+];
+const list = (found.length ? found : planned).map((s) => {
+  const pid = s.name.replace(/^uxkit-/, '');
+  const phase = ph.find((p) => p.id === pid);
+  const short = s.description.split(/\s(?=Use when|Includes )/)[0].replace(/\s*\(.*?\)/g, '');
+  return { ...s, phase, pm: phase ? PHASE_META[phase.id] : null, short, count: phase ? methodsInPhase(phase.id).length : 50 };
+});
+const router = list.find((s) => !s.phase);
+const phaseSkills = list.filter((s) => s.phase).sort((a, b) => a.phase!.n - b.phase!.n);
+const hasZips = found.length > 0;
+const prompts = [
+  'We’re building a new app for freelance photographers. Where do we start?',
+  'Plan a contextual inquiry for warehouse pickers, and give me the observation sheet.',
+  'Run a Crazy 8s session with me on how we could make onboarding less painful.',
+  'Our product is live but conversion is low. Which methods should we use, and how do we measure the impact?',
+];
+---
+<Base title="Claude skills" description="Install the UXKit Claude skills: a method router plus one skill per poster phase, with the full guides and worksheets." active="skills">
+  <header class="wrap shead">
+    <div class="shead-text">
+      <h1>The kit, inside Claude</h1>
+      <p class="lede">
+        {list.length} skills built from the same content as this site. Describe where your product is, and Claude
+        finds your place on the poster, suggests one to three methods and walks you through them, worksheets included.
+      </p>
+      <div class="cta">
+        {hasZips ? (
+          <a class="btn lg" href={url('skills/uxkit-skills.zip')} download><Icon name="download" size={15} />Download all skills</a>
+        ) : (
+          <span class="btn lg" aria-disabled="true">Downloads coming soon</span>
+        )}
+        <a class="btn secondary lg" href="#install">How to install</a>
+      </div>
+    </div>
+    <figure class="chat" aria-label="Example conversation">
+      <div class="msg you">Our product is live but conversion is low. Where do we start?</div>
+      <div class="msg claude">
+        <span class="who num">uxkit-method-router</span>
+        You’re in <b>Improve &amp; Measure</b>, because the product is on the market. Start with{' '}<b>Web Analytics</b>{' '}to see where people drop off, then run a few rounds of{' '}<b>Usability Testing</b>{' '}on that flow. Track the change with the{' '}<b>KPI Tracker</b>.
+      </div>
+      <div class="msg you">Plan the usability test for us.</div>
+      <div class="msg claude"><span class="who num">uxkit-improve-measure</span>Here’s a plan based on the UXKit usability test worksheet…</div>
+      <figcaption>Example conversation</figcaption>
+    </figure>
+  </header>
+
+  <section class="wrap section" aria-labelledby="list-h">
+    <div class="section-head">
+      <div>
+        <h2 id="list-h">One router and six phases</h2>
+        <p>Install the router, then the phases you work in. Each phase skill bundles the full guides and worksheets for its part of the poster.</p>
+      </div>
+    </div>
+
+    <ul class="skills">
+      {router && (
+        <li class="skill router">
+          <div class="sk-main">
+            <span class="tag" style="--phase:var(--mint)">All phases</span>
+            <h3 class="num">{router.name}</h3>
+            <p>{router.short}</p>
+          </div>
+          <div class="sk-actions">
+            {hasZips && <a class="btn sm" href={url(`skills/${router.dir}.zip`)} download><Icon name="download" size={13} />Download</a>}
+            {hasZips && <a class="btn secondary sm" href={url(`skills/${router.dir}/SKILL.md`)}>SKILL.md</a>}
+          </div>
+        </li>
+      )}
+      {phaseSkills.map((s) => (
+        <li class="skill" style={`--phase:${s.pm!.color}`}>
+          <div class="sk-main">
+            <span class="tag">Phase {s.phase!.n} · {s.phase!.name}</span>
+            <h3 class="num">{s.name}</h3>
+            <p>{s.short}</p>
+          </div>
+          <div class="sk-actions">
+            {hasZips && <a class="btn secondary sm" href={url(`skills/${s.dir}.zip`)} download><Icon name="download" size={13} />Download</a>}
+            {hasZips && <a class="btn quiet sm" href={url(`skills/${s.dir}/SKILL.md`)}>SKILL.md</a>}
+            <a class="btn quiet sm" href={url(`phases/${s.phase!.id}/`)}>{s.count} methods</a>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap section" id="install" aria-labelledby="install-h">
+    <h2 id="install-h">Install</h2>
+    <div class="tabs" role="tablist" aria-label="Where you use Claude">
+      <button role="tab" id="t-code" aria-controls="p-code" aria-selected="true">Claude Code</button>
+      <button role="tab" id="t-app" aria-controls="p-app" aria-selected="false" tabindex="-1">Claude apps</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-code" aria-labelledby="t-code">
+      <ol class="steps">
+        <li>
+          <h3>Download the skills</h3>
+          <p>Get <a href={url('skills/uxkit-skills.zip')} download>uxkit-skills.zip</a>. It has one folder per skill.</p>
+        </li>
+        <li>
+          <h3>Unzip them into your skills folder</h3>
+          <p>Skills in <code>~/.claude/skills/</code> are available in every project.</p>
+          <div class="code">
+            <pre><code id="c1">mkdir -p ~/.claude/skills
+unzip ~/Downloads/uxkit-skills.zip 'uxkit-*' -d ~/.claude/skills</code></pre>
+            <button type="button" class="btn secondary sm copy" data-copy="c1"><Icon name="copy" size={13} />Copy</button>
+          </div>
+          <p class="muted small">To share them with a team, put the folders in a repository’s <code>.claude/skills/</code> folder instead.</p>
+        </li>
+        <li>
+          <h3>Ask as you normally would</h3>
+          <p>Start a new session. Claude loads a skill on its own when your request matches it, so there’s nothing to call.</p>
+        </li>
+      </ol>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-app" aria-labelledby="t-app" hidden>
+      <ol class="steps">
+        <li>
+          <h3>Download the skills you need</h3>
+          <p>Each skill above has its own zip. Start with <b>uxkit-method-router</b>, then add the phases you work in.</p>
+        </li>
+        <li>
+          <h3>Upload them in Settings</h3>
+          <p>In Claude, open <b>Settings → Capabilities → Skills</b> and upload each zip. Skills need code execution to be turned on.</p>
+        </li>
+        <li>
+          <h3>Ask as you normally would</h3>
+          <p>Start a new chat and describe your situation. Claude picks the right skill on its own.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="try-h">
+    <h2 id="try-h">Things to try</h2>
+    <ul class="prompts">
+      {prompts.map((p, i) => (
+        <li>
+          <span id={`p${i}`}>{p}</span>
+          <button type="button" class="btn quiet sm copy" data-copy={`p${i}`} aria-label="Copy prompt"><Icon name="copy" size={13} /></button>
+        </li>
+      ))}
+    </ul>
+    <p class="muted small license">
+      The content is licensed CC BY 4.0. You can share and adapt it, as long as you credit “UXKit by Martin Ahe”.
+    </p>
+  </section>
+</Base>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+  function select(t: HTMLButtonElement) {
+    tabs.forEach((x) => {
+      const on = x === t;
+      x.setAttribute('aria-selected', String(on));
+      x.tabIndex = on ? 0 : -1;
+      document.getElementById(x.getAttribute('aria-controls')!)!.hidden = !on;
+    });
+    t.focus();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(t));
+    t.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') select(tabs[(i + 1) % tabs.length]);
+      if (e.key === 'ArrowLeft') select(tabs[(i - 1 + tabs.length) % tabs.length]);
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => {
+    const original = b.innerHTML;
+    b.addEventListener('click', async () => {
+      const txt = document.getElementById(b.dataset.copy!)!.textContent!;
+      try {
+        await navigator.clipboard.writeText(txt);
+        b.innerHTML = original.replace(/<path[\s\S]*<\/svg>/, '<path d="M20 6 9 17l-5-5"/></svg>').replace('Copy', 'Copied');
+      } catch {
+        b.textContent = 'Press ⌘C';
+      }
+      setTimeout(() => (b.innerHTML = original), 1600);
+    });
+  });
+</script>
+
+<style>
+  .shead {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 56px;
+    align-items: center;
+    padding-top: 64px;
+  }
+  @media (max-width: 900px) {
+    .shead {
+      grid-template-columns: 1fr;
+      gap: 40px;
+      padding-top: 48px;
+    }
+  }
+  .shead h1 {
+    font-size: clamp(2.25rem, 4.6vw, 3.25rem);
+    letter-spacing: -0.04em;
+    margin-bottom: 16px;
+  }
+  .cta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+  }
+  .chat {
+    margin: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    display: grid;
+    gap: 10px;
+    font-size: 0.875rem;
+    box-shadow: var(--shadow);
+  }
+  .chat figcaption {
+    font-size: 0.75rem;
+    color: var(--ink-3);
+    text-align: center;
+    padding-top: 4px;
+  }
+  .msg {
+    padding: 10px 14px;
+    border-radius: 12px;
+    max-width: 90%;
+    line-height: 1.5;
+  }
+  .msg.you {
+    background: var(--surface-2);
+    justify-self: end;
+  }
+  .msg.claude {
+    border: 1px solid var(--line);
+  }
+  .who {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--mint-ink);
+    margin-bottom: 4px;
+  }
+  .small {
+    font-size: 0.8125rem;
+  }
+  .skills {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .skill {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px 32px;
+    padding: 18px 20px;
+    flex-wrap: wrap;
+  }
+  .skill + .skill {
+    border-top: 1px solid var(--line);
+  }
+  .skill.router {
+    background: var(--mint-soft);
+  }
+  .sk-main {
+    flex: 1 1 420px;
+    min-width: 0;
+  }
+  .skill h3 {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    margin: 6px 0 4px;
+  }
+  .skill p {
+    font-size: 0.875rem;
+    color: var(--ink-2);
+    margin: 0;
+    max-width: 72ch;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .sk-actions {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .tabs {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    margin: 4px 0 20px;
+  }
+  .tabs button {
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    height: 30px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: background var(--t) var(--ease), color var(--t) var(--ease), box-shadow var(--t) var(--ease);
+  }
+  .tabs button[aria-selected='true'] {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--line);
+  }
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    counter-reset: s;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 760px;
+  }
+  .steps li {
+    counter-increment: s;
+    position: relative;
+    padding: 0 0 28px 44px;
+    min-width: 0;
+  }
+  .steps li::before {
+    content: counter(s);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .steps li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 12.5px;
+    top: 32px;
+    bottom: 6px;
+    width: 1px;
+    background: var(--line);
+  }
+  .steps h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 2px 0 4px;
+  }
+  .steps p {
+    margin: 0 0 8px;
+    color: var(--ink-2);
+  }
+  .code {
+    position: relative;
+    margin: 12px 0;
+  }
+  .code pre {
+    background: #151514;
+    color: #ededea;
+    padding: 14px 96px 14px 16px;
+    border-radius: var(--r);
+    overflow-x: auto;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    margin: 0;
+  }
+  .code pre code {
+    background: none;
+    box-shadow: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+  .code .copy {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: #2a2a28;
+    color: #fff;
+    border-color: #3a3a37;
+    box-shadow: none;
+  }
+  .prompts {
+    list-style: none;
+    padding: 0;
+    margin: 16px 0 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  @media (max-width: 700px) {
+    .prompts {
+      grid-template-columns: 1fr;
+    }
+  }
+  .prompts li {
+    min-width: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 14px 10px 14px 16px;
+    font-size: 0.9375rem;
+    color: var(--ink-2);
+  }
+  .license {
+    margin-top: 24px;
+  }
+</style>

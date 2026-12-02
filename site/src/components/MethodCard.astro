@@ -1,0 +1,26 @@
+---
+import Dots from './Dots.astro';
+import Icon from './Icon.astro';
+import { url, pad, PHASE_META, type Method } from '../lib/content';
+interface Props { m: Method; showPhase?: boolean; showMeta?: boolean }
+const { m, showPhase = false, showMeta = false } = Astro.props;
+const pm = PHASE_META[m.phase];
+---
+<a class="mcard" href={url(`methods/${m.slug}/`)} style={`--phase:${pm.color}`}>
+  <span class="mcard-top">
+    <span class="num">{pad(m.id)}</span>
+    {showPhase && <span class="tag">{pm.short}</span>}
+  </span>
+  <h3>{m.title}</h3>
+  <p>{m.goal}</p>
+  {showMeta && (m.time !== 'n/a' || m.team_size !== 'n/a') && (
+    <span class="meta">
+      {m.time !== 'n/a' && <span><Icon name="clock" size={13} />{m.time}</span>}
+      {m.team_size !== 'n/a' && m.team_size !== '0' && <span><Icon name="users" size={13} />{m.team_size}</span>}
+    </span>
+  )}
+  <span class="ratings">
+    <span>Simplicity <Dots value={m.simplicity} label="Simplicity" /></span>
+    <span>Effectiveness <Dots value={m.effectiveness} label="Effectiveness" /></span>
+  </span>
+</a>
