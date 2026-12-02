@@ -37,7 +37,7 @@ const stepsHtml = steps?.html.replace(/<h3>(\d+)\.\s*/g, '<h3><span class="sn nu
   <header class="mhead" style={`--phase:${pm.color}`}>
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb">
-        <a href={url('methods/')}>Methods</a><span class="sep">/</span>
+        <a href={url()}>Methods</a><span class="sep">/</span>
         <a href={url(`phases/${phase.id}/`)} class="tag">{phase.name}</a>
       </nav>
       <p class="mnum num" aria-hidden="true">{pad(m.id)}</p>
@@ -123,7 +123,7 @@ const stepsHtml = steps?.html.replace(/<h3>(\d+)\.\s*/g, '<h3><span class="sn nu
       )}
 
       <div class="side-block">
-        <h2>On the poster</h2>
+        <h2>Where it fits</h2>
         <ul class="placements">
           {placements.map(({ phase: p, group: g }) => (
             <li style={`--phase:${PHASE_META[p.id].color}`}>
@@ -147,7 +147,7 @@ const stepsHtml = steps?.html.replace(/<h3>(\d+)\.\s*/g, '<h3><span class="sn nu
     {(prevM || nextM) && (
       <nav class="pager" aria-label="Methods in this group">
         {prevM ? <a href={url(`methods/${prevM.slug}/`)}><span class="muted"><Icon name="arrowLeft" size={13} /> Previous</span><strong>{prevM.title}</strong></a> : <span />}
-        {nextM ? <a class="r" href={url(`methods/${nextM.slug}/`)}><span class="muted">Next on the poster <Icon name="arrowRight" size={13} /></span><strong>{nextM.title}</strong></a> : <span />}
+        {nextM ? <a class="r" href={url(`methods/${nextM.slug}/`)}><span class="muted">Next in this group <Icon name="arrowRight" size={13} /></span><strong>{nextM.title}</strong></a> : <span />}
       </nav>
     )}
     {related.length > 0 && (
@@ -212,7 +212,7 @@ const stepsHtml = steps?.html.replace(/<h3>(\d+)\.\s*/g, '<h3><span class="sn nu
   }
   .box h2 {
     font-size: 0.9375rem;
-    font-weight: 600;
+    font-weight: 500;
     margin-bottom: 6px;
   }
   .box :global(ul) {
@@ -251,7 +251,7 @@ const stepsHtml = steps?.html.replace(/<h3>(\d+)\.\s*/g, '<h3><span class="sn nu
     display: inline-grid;
     place-items: center;
     font-size: 0.8rem;
-    font-weight: 600;
+    font-weight: 500;
   }
   .step-list :global(p),
   .step-list :global(ul) {
@@ -317,7 +317,7 @@ const stepsHtml = steps?.html.replace(/<h3>(\d+)\.\s*/g, '<h3><span class="sn nu
   }
   .facts dd {
     margin: 0;
-    font-weight: 550;
+    font-weight: 500;
     text-align: right;
   }
   .stages {
@@ -328,7 +328,7 @@ const stepsHtml = steps?.html.replace(/<h3>(\d+)\.\s*/g, '<h3><span class="sn nu
   }
   .side-block h2 {
     font-size: 0.8125rem;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--ink-3);
     letter-spacing: 0;
     margin: 0 0 10px;
@@ -372,7 +372,7 @@ const stepsHtml = steps?.html.replace(/<h3>(\d+)\.\s*/g, '<h3><span class="sn nu
     line-height: 1.3;
   }
   .sheets strong {
-    font-weight: 550;
+    font-weight: 500;
   }
   .sheets small {
     color: var(--ink-3);
@@ -394,7 +394,7 @@ const stepsHtml = steps?.html.replace(/<h3>(\d+)\.\s*/g, '<h3><span class="sn nu
     border-color: var(--line-strong);
   }
   .placements .g {
-    font-weight: 550;
+    font-weight: 500;
   }
   .note {
     font-size: 0.8125rem;

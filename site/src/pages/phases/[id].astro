@@ -19,11 +19,11 @@ const steps = phase.question.split('→').map((s) => s.trim()).filter(Boolean);
 const ids = new Set(methodsInPhase(phase.id).map((m) => m.id));
 const sheets = worksheets().filter((w) => w.methods.some((m) => ids.has(m)));
 ---
-<Base title={`${phase.name} phase`} description={`${pm.blurb} The ${phase.name} methods in UXKit.`} active="poster">
+<Base title={`${phase.name} phase`} description={`${pm.blurb} The ${phase.name} methods in UXKit.`} active="methods">
   <header class="phead" style={`--phase:${pm.color}`}>
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb">
-        <a href={url('poster/')}>Poster</a><span class="sep">/</span><span>Phase {phase.n} of {all.length}</span>
+        <a href={url()}>Methods</a><span class="sep">/</span><span>Phase {phase.n} of {all.length}</span>
       </nav>
       <h1><span class="swatch" aria-hidden="true"></span>{phase.name}</h1>
       <p class="lede">{pm.blurb}</p>
@@ -112,7 +112,7 @@ const sheets = worksheets().filter((w) => w.methods.some((m) => ids.has(m)));
   }
   .how-l {
     font-size: 0.8125rem;
-    font-weight: 550;
+    font-weight: 500;
     color: var(--ink-3);
   }
   .how ol {
@@ -205,7 +205,7 @@ const sheets = worksheets().filter((w) => w.methods.some((m) => ids.has(m)));
     border: 1px solid color-mix(in srgb, var(--mint-ink) 22%, transparent);
     border-radius: var(--r-lg);
     padding: 16px 20px;
-    font-weight: 550;
+    font-weight: 500;
   }
   .outro :global(.icon) {
     color: var(--mint-ink);

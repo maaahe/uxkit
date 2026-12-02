@@ -1,313 +1,643 @@
 ---
+// Landing page: the method board. Six phases as columns, every method as a card, filters on top.
 import Base from '../layouts/Base.astro';
+import MethodCard from '../components/MethodCard.astro';
 import Icon from '../components/Icon.astro';
-import { phases, methods, worksheets, skills, PHASE_META, methodsInPhase, url, worksheetBySlug } from '../lib/content';
+import { methods, phases, worksheets, skills, PHASE_META, TIME_BUCKETS, TEAM_BUCKETS, url, pad } from '../lib/content';
+import { FIGJAM_URL } from '../lib/links';
 
+const all = methods();
 const ph = phases();
-const nSkills = skills().length || 7;
-const featured = ['crazy-8s-canvas', 'empathy-map-canvas', 'persona', 'usability-test-plan', 'value-proposition-canvas', 'system-usability-scale-test-template']
-  .map((s) => worksheetBySlug(s))
-  .filter(Boolean);
+const rt = (s: string) => (/quant/i.test(s) && /qual/i.test(s) ? 'mixed' : /quant/i.test(s) ? 'quant' : /qual/i.test(s) ? 'qual' : 'none');
+const count = (fn: (m: any) => boolean) => all.filter(fn).length;
+const RT: [string, string][] = [['qual', 'Qualitative'], ['quant', 'Quantitative'], ['mixed', 'Both'], ['none', 'Not research']];
+const multi = [
+  { key: 'time', label: 'Time needed', options: TIME_BUCKETS, of: (m: any) => m.timeBucket },
+  { key: 'team', label: "Who's involved", options: TEAM_BUCKETS, of: (m: any) => m.teamBucket },
+  { key: 'rt', label: 'Research type', options: RT, of: (m: any) => rt(m.research_type) },
+];
+const columns = ph.map((p) => ({ phase: p, pm: PHASE_META[p.id], items: all.filter((m) => m.phase === p.id) }));
 ---
-<Base>
-  <section class="hero wrap">
-    <h1>Pick the right design method for where your product is</h1>
-    <p class="lede">
-      UXKit is {methods().length} human-centred design methods and {worksheets().length} worksheets, organised by the
-      decision tree on the Methods Poster. Find your place on the poster, or start from the phase you're in.
-    </p>
+<Base active="methods" bodyClass="wide" description="All 50 UXKit methods across the six phases of product design. Filter by time, who's involved, research type, simplicity and effectiveness.">
+  <header class="hero wrap-wide">
+    <h1>Expand your design toolkit</h1>
+    <p class="lede">{all.length} human-centred methods for every phase of a product, each with a step-by-step guide and {worksheets().length} worksheets to go with them.</p>
     <div class="cta">
-      <a class="btn lg" href={url('poster/')}>Open the poster</a>
-      <a class="btn secondary lg" href={url('methods/')}>Browse all methods</a>
+      <a class="btn lg" href={url('skills/')}><Icon name="sparkle" size={15} />Get the Claude skills <span class="cta-n">{skills().length || 7}</span></a>
+      <a class="btn secondary lg" href={FIGJAM_URL || '#'} data-figjam aria-disabled={FIGJAM_URL ? undefined : 'true'} title={FIGJAM_URL ? undefined : 'The FigJam file is coming soon'} target={FIGJAM_URL ? '_blank' : undefined} rel={FIGJAM_URL ? 'noopener' : undefined}><Icon name="external" size={14} />Open UXKit in FigJam{!FIGJAM_URL && <span class="soon">Soon</span>}</a>
     </div>
-    <p class="facts">
-      <span><span class="num">{methods().length}</span> methods</span>
-      <span><span class="num">{worksheets().length}</span> worksheets</span>
-      <span><span class="num">{ph.length}</span> phases</span>
-      <a href={url('skills/')}><span class="num">{nSkills}</span> Claude skills</a>
-    </p>
-  </section>
+  </header>
 
-  <section class="phases-section wrap" aria-labelledby="phases-h">
-    <div class="section-head">
-      <div>
-        <h2 id="phases-h">Six phases, in the order a product moves</h2>
-        <p>The tree puts every method in a phase. Each phase has its own page and its own Claude skill.</p>
-      </div>
+  <form class="toolbar wrap-wide" id="filters" onsubmit="return false" aria-label="Filter methods">
+    <label class="input-wrap search">
+      <span class="sr">Search methods</span>
+      <Icon name="search" size={15} />
+      <input class="input" type="search" name="q" placeholder="Search methods" autocomplete="off" />
+    </label>
+
+    {multi.map((f) => (
+      <details class="dd" data-dd={f.key}>
+        <summary class="btn secondary sm">
+          {f.label}<span class="dd-count num" data-count hidden></span>
+          <svg class="icon chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </summary>
+        <fieldset class="dd-panel">
+          <legend class="sr">{f.label}</legend>
+          {f.options.map(([v, l]) => (
+            <label class="check">
+              <input type="checkbox" name={f.key} value={v} />
+              <span>{l}</span>
+              <span class="c num">{count((m) => f.of(m) === v)}</span>
+            </label>
+          ))}
+        </fieldset>
+      </details>
+    ))}
+
+    {[['s', 'Simplicity'], ['e', 'Effectiveness']].map(([k, l]) => (
+      <details class="dd" data-dd={k}>
+        <summary class="btn secondary sm">
+          {l}<span class="dd-count num" data-count hidden></span>
+          <svg class="icon chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </summary>
+        <fieldset class="dd-panel">
+          <legend>{l}, at least</legend>
+          <div class="seg">
+            {[0, 2, 3, 4, 5].map((n) => (
+              <label><input type="radio" name={k} value={n} checked={n === 0} /><span>{n === 0 ? 'Any' : n}</span></label>
+            ))}
+          </div>
+        </fieldset>
+      </details>
+    ))}
+
+    <button type="button" class="btn quiet sm" id="reset" hidden><Icon name="reset" size={13} />Clear</button>
+    <p class="result" id="count" aria-live="polite"><strong>{all.length}</strong> methods</p>
+  </form>
+
+  <div class="board-wrap">
+    <div class="board">
+      {columns.map(({ phase, pm, items }) => (
+        <section class="col" style={`--phase:${pm.color}`} aria-labelledby={`col-${phase.id}`} data-col>
+          <header class="col-head">
+            <span class="pn num"><span class="sw" aria-hidden="true"></span>{pad(phase.n)}</span>
+            <h2 id={`col-${phase.id}`}><a href={url(`phases/${phase.id}/`)}>{phase.name}</a></h2>
+            <p>{pm.blurb}</p>
+            <span class="col-count num" data-col-count>{items.length} methods</span>
+          </header>
+          <div class="col-body">
+            {items.map((m) => (
+              <div
+                class="item"
+                data-n={m.n}
+                data-time={m.timeBucket}
+                data-team={m.teamBucket}
+                data-rt={rt(m.research_type)}
+                data-s={m.simplicity}
+                data-e={m.effectiveness}
+                data-text={`${m.title} ${m.goal} ${m.hcd_stages.join(' ')} ${m.materials.join(' ')}`.toLowerCase()}
+              >
+                <MethodCard m={m} showMeta />
+              </div>
+            ))}
+            <p class="col-empty" hidden>No methods here match these filters.</p>
+          </div>
+        </section>
+      ))}
     </div>
-    <ol class="phases">
-      {ph.map((p) => {
-        const pm = PHASE_META[p.id];
-        return (
-          <li style={`--phase:${pm.color}`}>
-            <a href={url(`phases/${p.id}/`)}>
-              <span class="pn num">{p.n}</span>
-              <strong>{p.name}</strong>
-              <span class="pb">{pm.blurb}</span>
-              <span class="pc">{methodsInPhase(p.id).length} methods</span>
-            </a>
-          </li>
-        );
-      })}
-    </ol>
-  </section>
-
-  <section class="section wrap" aria-labelledby="ws-h">
-    <div class="split">
-      <div class="split-text">
-        <h2 id="ws-h">Worksheets you can fill in, print or download</h2>
-        <p class="muted">
-          Every canvas from the kit works in the browser, and what you write stays on your device. Print a clean
-          sheet for the workshop wall, or download your notes as Markdown.
-        </p>
-        <a class="btn" href={url('worksheets/')}>Browse worksheets</a>
-      </div>
-      <ul class="ws-teaser">
-        {featured.map((w) => (
-          <li>
-            <a href={url(`worksheets/${w!.slug}/`)}>
-              <span class="thumb">
-                {w!.preview && <img src={url(`worksheets/${w!.preview}`)} alt="" loading="lazy" width="320" height="226" />}
-              </span>
-              <span class="t">{w!.title}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <section class="section wrap" aria-labelledby="sk-h">
-    <a class="skills-band" href={url('skills/')}>
-      <div>
-        <h2 id="sk-h">Use the kit inside Claude</h2>
-        <p>
-          A router skill finds your place on the poster. A skill for each phase then walks you through the method,
-          worksheet included.
-        </p>
-      </div>
-      <span class="btn secondary">Install the skills <Icon name="arrowRight" size={14} /></span>
-    </a>
-  </section>
+  </div>
 </Base>
 
+<script>
+  const form = document.getElementById('filters') as HTMLFormElement;
+  const items = Array.from(document.querySelectorAll<HTMLElement>('.item'));
+  const cols = Array.from(document.querySelectorAll<HTMLElement>('[data-col]'));
+  const countEl = document.getElementById('count')!;
+  const resetBtn = document.getElementById('reset')!;
+  const dds = Array.from(form.querySelectorAll<HTMLDetailsElement>('details.dd'));
+  const multi = ['time', 'team', 'rt'];
+
+  function state() {
+    const fd = new FormData(form);
+    return {
+      q: String(fd.get('q') || '').trim().toLowerCase(),
+      time: fd.getAll('time').map(String),
+      team: fd.getAll('team').map(String),
+      rt: fd.getAll('rt').map(String),
+      s: Number(fd.get('s') || 0),
+      e: Number(fd.get('e') || 0),
+    };
+  }
+
+  function apply(push = true) {
+    const st = state();
+    let shown = 0;
+    for (const el of items) {
+      const d = el.dataset;
+      const ok =
+        (!st.q || d.text!.includes(st.q)) &&
+        (!st.time.length || st.time.includes(d.time!)) &&
+        (!st.team.length || st.team.includes(d.team!)) &&
+        (!st.rt.length || st.rt.includes(d.rt!)) &&
+        Number(d.s) >= st.s &&
+        Number(d.e) >= st.e;
+      el.hidden = !ok;
+      if (ok) shown++;
+    }
+    const filtering = shown !== items.length;
+    for (const c of cols) {
+      const total = c.querySelectorAll('.item').length;
+      const n = c.querySelectorAll('.item:not([hidden])').length;
+      c.querySelector('[data-col-count]')!.textContent = filtering ? `${n} of ${total}` : `${total} methods`;
+      (c.querySelector('.col-empty') as HTMLElement).hidden = n > 0;
+      c.classList.toggle('dim', n === 0);
+    }
+    countEl.innerHTML = filtering ? `<strong>${shown}</strong> of ${items.length} methods` : `<strong>${shown}</strong> methods`;
+
+    // Filter buttons show how many options are active.
+    for (const dd of dds) {
+      const k = dd.dataset.dd!;
+      const v = multi.includes(k) ? (st as any)[k].length : (st as any)[k];
+      const badge = dd.querySelector<HTMLElement>('[data-count]')!;
+      badge.hidden = !v;
+      badge.textContent = multi.includes(k) ? String(v) : `${v}+`;
+      dd.classList.toggle('active', !!v);
+    }
+    const active = !!(st.q || multi.some((k) => (st as any)[k].length) || st.s || st.e);
+    resetBtn.hidden = !active;
+
+    if (push) {
+      const p = new URLSearchParams();
+      if (st.q) p.set('q', st.q);
+      for (const k of multi) if ((st as any)[k].length) p.set(k, (st as any)[k].join(','));
+      if (st.s) p.set('s', String(st.s));
+      if (st.e) p.set('e', String(st.e));
+      const qs = p.toString();
+      history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+    }
+  }
+
+  function fromUrl() {
+    const p = new URLSearchParams(location.search);
+    (form.elements.namedItem('q') as HTMLInputElement).value = p.get('q') || '';
+    for (const k of multi) {
+      const vals = (p.get(k) || '').split(',').filter(Boolean);
+      form.querySelectorAll<HTMLInputElement>(`input[name="${k}"]`).forEach((i) => (i.checked = vals.includes(i.value)));
+    }
+    for (const k of ['s', 'e']) {
+      const v = p.get(k) || '0';
+      form.querySelectorAll<HTMLInputElement>(`input[name="${k}"]`).forEach((i) => (i.checked = i.value === v));
+    }
+  }
+
+  // One dropdown open at a time; close on outside click or Escape.
+  dds.forEach((dd) =>
+    dd.addEventListener('toggle', () => {
+      if (dd.open) dds.forEach((o) => o !== dd && (o.open = false));
+    }),
+  );
+  document.addEventListener('click', (e) => {
+    if (!(e.target as HTMLElement).closest('details.dd')) dds.forEach((d) => (d.open = false));
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = dds.find((d) => d.open);
+    if (open) {
+      open.open = false;
+      open.querySelector('summary')!.focus();
+    }
+  });
+
+  form.addEventListener('input', () => apply());
+  form.addEventListener('change', () => apply());
+  resetBtn.addEventListener('click', () => {
+    history.replaceState(null, '', location.pathname);
+    fromUrl();
+    apply(false);
+  });
+
+  // Phase headers stick just below the filter bar.
+  const setToolbarH = () => document.documentElement.style.setProperty('--toolbar-h', `${form.offsetHeight}px`);
+  addEventListener('resize', setToolbarH);
+  setToolbarH();
+
+  fromUrl();
+  apply(false);
+</script>
+
 <style>
+  .wrap-wide {
+    max-width: 1680px;
+    margin: 0 auto;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  @media (max-width: 640px) {
+    .wrap-wide {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+  }
   .hero {
-    padding-top: 72px;
-    padding-bottom: 40px;
+    padding-top: 104px;
+    padding-bottom: 24px;
   }
   .hero h1 {
-    font-size: clamp(2.25rem, 5vw, 3.75rem);
-    letter-spacing: -0.04em;
-    line-height: 1.04;
-    max-width: 17ch;
-    margin-bottom: 20px;
+    font-size: clamp(1.875rem, 3.2vw, 2.5rem);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 640px) {
+    .hero {
+      padding-top: 56px;
+    }
+    .toolbar {
+      margin-top: 40px !important;
+    }
+  }
+  .hero .lede {
+    max-width: 52ch;
+    margin-bottom: 0;
   }
   .cta {
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
-    margin-top: 28px;
+    margin-top: 32px;
   }
-  .phases-section {
-    padding-top: 32px;
+  .cta-n {
+    font-size: 0.6875rem;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: #fff;
+    color: var(--ink);
   }
-  .facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 20px;
-    margin: 24px 0 0;
-    font-size: 0.875rem;
+  .soon {
+    font-size: 0.6875rem;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: var(--surface-2);
     color: var(--ink-3);
   }
-  .facts .num {
+  .btn[aria-disabled='true'][data-figjam] {
+    opacity: 1;
+    pointer-events: auto;
+    cursor: default;
+    color: var(--ink-3);
+  }
+
+  /* ---- toolbar ---- */
+  .toolbar {
+    position: sticky;
+    top: var(--header);
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding-top: 14px;
+    padding-bottom: 14px;
+    margin-top: 56px;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .search {
+    width: 220px;
+    margin-right: 4px;
+  }
+  .search .input {
+    height: 30px;
+    font-size: 0.8125rem;
+  }
+  .result {
+    margin: 0 0 0 auto;
+    font-size: 0.8125rem;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+  .result strong {
     color: var(--ink);
-    font-weight: 600;
-    margin-right: 2px;
+    font-weight: 500;
   }
-  .facts a {
-    text-decoration: none;
+  @media (max-width: 760px) {
+    .toolbar {
+      position: relative;
+      top: 0;
+    }
+    .toolbar .dd {
+      position: static;
+    }
+    .toolbar .dd-panel {
+      top: auto;
+      left: 16px;
+      right: 16px;
+      margin-top: 6px;
+      min-width: 0;
+    }
+    .search {
+      width: 100%;
+      margin: 0 0 4px;
+    }
+    .result {
+      width: 100%;
+      margin: 6px 0 0;
+    }
   }
-  .facts a:hover {
-    color: var(--ink);
+  .dd {
+    position: relative;
   }
-  .phases {
+  .dd summary {
     list-style: none;
-    padding: 0;
+    user-select: none;
+  }
+  .dd summary::-webkit-details-marker {
+    display: none;
+  }
+  .dd .chev {
+    color: var(--ink-3);
+    transition: transform var(--t) var(--ease);
+  }
+  .dd[open] .chev {
+    transform: rotate(180deg);
+  }
+  .dd.active summary {
+    border-color: var(--ink);
+  }
+  .dd-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 0.6875rem;
+  }
+  .dd-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 30;
+    min-width: 240px;
     margin: 0;
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    padding: 8px 12px;
     border: 1px solid var(--line);
     border-radius: var(--r-lg);
     background: var(--surface);
-    overflow: hidden;
+    box-shadow: 0 12px 32px -12px rgba(17, 17, 16, 0.25), 0 2px 6px rgba(17, 17, 16, 0.06);
+    animation: dd-in 160ms var(--ease) both;
   }
-  .phases li + li {
-    border-left: 1px solid var(--line);
+  .dd-panel legend {
+    float: left;
+    width: 100%;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ink-3);
+    padding: 4px 0 8px;
   }
-  .phases a {
-    position: relative;
+  @keyframes dd-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  .check {
     display: flex;
-    flex-direction: column;
-    gap: 6px;
-    height: 100%;
-    padding: 20px 18px 18px;
-    text-decoration: none;
+    align-items: center;
+    gap: 10px;
+    padding: 6px;
+    margin: 0 -6px;
+    border-radius: var(--r-sm);
+    font-size: 0.875rem;
+    color: var(--ink-2);
+    cursor: pointer;
+    white-space: nowrap;
     transition: background var(--t) var(--ease);
   }
-  .phases a::before {
+  .check:hover {
+    background: var(--surface-2);
+  }
+  .check input {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background var(--t) var(--ease), border-color var(--t) var(--ease);
+  }
+  .check input::after {
     content: '';
+    width: 9px;
+    height: 5px;
+    border: solid #fff;
+    border-width: 0 0 1.75px 1.75px;
+    transform: rotate(-45deg) translate(1px, -1px) scale(0);
+    transition: transform 160ms var(--ease);
+  }
+  .check input:checked {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  .check input:checked::after {
+    transform: rotate(-45deg) translate(1px, -1px) scale(1);
+  }
+  .check input:checked ~ span:not(.c) {
+    color: var(--ink);
+  }
+  .check .c {
+    margin-left: auto;
+    padding-left: 16px;
+    font-size: 0.72rem;
+    color: var(--ink-3);
+  }
+  .seg {
+    clear: both;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 2px;
+    gap: 2px;
+    margin-bottom: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+  }
+  .seg label {
+    position: relative;
+  }
+  .seg input {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 3px;
-    background: var(--phase);
-    transform-origin: left;
-    transform: scaleX(0.18);
-    transition: transform 380ms var(--ease);
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
   }
-  .phases a:hover {
-    background: color-mix(in srgb, var(--phase) 10%, var(--surface));
+  .seg span {
+    display: block;
+    text-align: center;
+    padding: 4px 0;
+    border-radius: 5px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    transition: background var(--t) var(--ease), color var(--t) var(--ease), box-shadow var(--t) var(--ease);
   }
-  .phases a:hover::before,
-  .phases a:focus-visible::before {
-    transform: scaleX(1);
+  .seg input:checked + span {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--line);
+  }
+  .seg input:focus-visible + span {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+
+  /* ---- board ---- */
+  .board-wrap {
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: 40px 24px 8px;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 40px 16px;
+    align-items: start;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  /* Phase header: type on the page, a hard rule on top. Cards below are boxes. */
+  .col-head {
+    position: sticky;
+    top: calc(var(--header) + var(--toolbar-h, 56px));
+    z-index: 5;
+    background: var(--bg);
+    padding: 4px 0 14px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    column-gap: 8px;
   }
   .pn {
-    font-size: 0.75rem;
-    color: var(--ink-3);
-  }
-  .phases strong {
-    font-size: 1rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    line-height: 1.25;
-  }
-  .pb {
-    font-size: 0.84rem;
-    line-height: 1.45;
-    color: var(--ink-2);
-  }
-  .pc {
-    margin-top: auto;
-    padding-top: 10px;
-    font-size: 0.75rem;
-    color: var(--ink-3);
-  }
-  @media (max-width: 1000px) {
-    .phases {
-      grid-template-columns: repeat(3, 1fr);
-    }
-    .phases li:nth-child(4) {
-      border-left: 0;
-    }
-    .phases li:nth-child(n + 4) {
-      border-top: 1px solid var(--line);
-    }
-  }
-  @media (max-width: 560px) {
-    .phases {
-      grid-template-columns: 1fr;
-    }
-    .phases li + li {
-      border-left: 0;
-      border-top: 1px solid var(--line);
-    }
-    .phases a {
-      padding: 16px;
-    }
-  }
-  .split {
-    display: grid;
-    grid-template-columns: 0.9fr 1.3fr;
-    gap: 56px;
+    grid-column: 1 / -1;
+    display: inline-flex;
     align-items: center;
+    gap: 7px;
+    font-size: 0.75rem;
+    color: var(--ink-3);
   }
-  .split-text h2 {
-    margin-bottom: 12px;
+  .sw {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--phase);
+    box-shadow: inset 0 0 0 1px rgba(10, 10, 10, 0.2);
   }
-  .split-text p {
-    max-width: 46ch;
-    margin-bottom: 24px;
+  .col-head h2 {
+    font-size: 1.125rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    margin: 6px 0 0;
+    line-height: 1.2;
   }
-  @media (max-width: 860px) {
-    .split {
-      grid-template-columns: 1fr;
-      gap: 32px;
-    }
-  }
-  .ws-teaser {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px 12px;
-  }
-  @media (max-width: 520px) {
-    .ws-teaser {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  .ws-teaser a {
-    display: block;
+  .col-head h2 a {
     text-decoration: none;
   }
-  .thumb {
-    display: block;
-    aspect-ratio: 1.414;
-    border-radius: var(--r);
-    border: 1px solid var(--line);
-    background: var(--surface);
-    overflow: hidden;
-    transition: border-color var(--t) var(--ease), box-shadow var(--t) var(--ease), transform 260ms var(--ease);
+  .col-head h2 a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
   }
-  .thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top;
+  .col-head p {
+    grid-column: 1 / -1;
+    order: 4;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--ink-3);
+    margin: 6px 0 0;
   }
-  .ws-teaser a:hover .thumb {
-    border-color: var(--line-strong);
-    box-shadow: var(--shadow);
-    transform: translateY(-2px);
+  .col-count {
+    font-size: 0.72rem;
+    color: var(--ink-3);
+    white-space: nowrap;
   }
-  .t {
-    display: block;
-    font-size: 0.8125rem;
-    font-weight: 550;
-    margin-top: 8px;
-    color: var(--ink-2);
+  .col.dim .col-head h2,
+  .col.dim .col-head p {
+    color: var(--ink-3);
   }
-  .skills-band {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 24px;
-    flex-wrap: wrap;
-    padding: 28px 32px;
+  .col-body {
+    display: grid;
+    gap: 8px;
+  }
+  .item[hidden] {
+    display: none;
+  }
+  .col-empty {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--ink-3);
+    text-align: center;
+    padding: 18px 12px;
+    border: 1px dashed var(--line-strong);
     border-radius: var(--r-lg);
-    background: var(--mint-soft);
-    border: 1px solid color-mix(in srgb, var(--mint-ink) 18%, transparent);
-    text-decoration: none;
-    transition: border-color var(--t) var(--ease);
-  }
-  .skills-band:hover {
-    border-color: color-mix(in srgb, var(--mint-ink) 40%, transparent);
-  }
-  .skills-band h2 {
-    margin-bottom: 6px;
-  }
-  .skills-band p {
     margin: 0;
-    color: var(--ink-2);
-    max-width: 60ch;
   }
-  @media (max-width: 560px) {
-    .skills-band {
-      padding: 22px 20px;
+  @media (min-width: 1180px) {
+    /* Keep the six headers the same height so the first cards line up. */
+    .col-head h2 {
+      min-height: 2.4em;
+    }
+    .col-head p {
+      min-height: 4.2em;
+    }
+  }
+  @media (min-width: 1180px) and (max-width: 1360px) {
+    .col-head p {
+      display: none;
+    }
+  }
+  /* Below desktop: phases stack, cards flow in a grid under each header. */
+  @media (max-width: 1179px) {
+    .board {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    .col-head {
+      position: static;
+    }
+    .col-body {
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    }
+    .col.dim .col-body {
+      display: block;
+    }
+    .col.dim .col-empty {
+      text-align: left;
+    }
+  }
+  @media (max-width: 640px) {
+    .board-wrap {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    .col-body {
+      grid-template-columns: 1fr;
     }
   }
 </style>

@@ -26,13 +26,13 @@ const prompts = [
   'Our product is live but conversion is low. Which methods should we use, and how do we measure the impact?',
 ];
 ---
-<Base title="Claude skills" description="Install the UXKit Claude skills: a method router plus one skill per poster phase, with the full guides and worksheets." active="skills">
+<Base title="Claude skills" description="Install the UXKit Claude skills: a method router plus one skill per phase, with the full guides and worksheets." active="skills">
   <header class="wrap shead">
     <div class="shead-text">
       <h1>The kit, inside Claude</h1>
       <p class="lede">
         {list.length} skills built from the same content as this site. Describe where your product is, and Claude
-        finds your place on the poster, suggests one to three methods and walks you through them, worksheets included.
+        works out which phase you're in, suggests one to three methods and walks you through them, worksheets included.
       </p>
       <div class="cta">
         {hasZips ? (
@@ -285,7 +285,7 @@ unzip ~/Downloads/uxkit-skills.zip 'uxkit-*' -d ~/.claude/skills</code></pre>
   }
   .skill h3 {
     font-size: 0.9375rem;
-    font-weight: 600;
+    font-weight: 500;
     margin: 6px 0 4px;
   }
   .skill p {
@@ -359,7 +359,7 @@ unzip ~/Downloads/uxkit-skills.zip 'uxkit-*' -d ~/.claude/skills</code></pre>
     place-items: center;
     font-family: var(--mono);
     font-size: 0.8rem;
-    font-weight: 600;
+    font-weight: 500;
   }
   .steps li:not(:last-child)::after {
     content: '';
@@ -372,7 +372,7 @@ unzip ~/Downloads/uxkit-skills.zip 'uxkit-*' -d ~/.claude/skills</code></pre>
   }
   .steps h3 {
     font-size: 1rem;
-    font-weight: 600;
+    font-weight: 500;
     margin: 2px 0 4px;
   }
   .steps p {
